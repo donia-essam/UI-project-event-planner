@@ -12,6 +12,7 @@ export function useEvents() {
   const [events] = useState(sampleEvents)
   const [saved, setSaved] = useState([])         // ids the user bookmarked
   const [attending, setAttending] = useState([]) // ids the user is going to
+  const [itinerary, setItinerary] = useState([]) // ids placed on the day plan
 
   function getEvent(id) {
     return events.find((e) => e.id === id)
@@ -25,10 +26,10 @@ export function useEvents() {
     setAttending((prev) => toggleId(prev, id))
   }
 
-  // For now "add to itinerary" just means "attending".
+  // Adds only (never removes), so calling it twice is harmless.
   function addToItinerary(id) {
-    setAttending((prev) => (prev.includes(id) ? prev : [...prev, id]))
+    setItinerary((prev) => (prev.includes(id) ? prev : [...prev, id]))
   }
 
-  return { events, getEvent, saved, attending, toggleSaved, toggleAttending, addToItinerary }
+  return { events, getEvent, saved, attending, itinerary, toggleSaved, toggleAttending, addToItinerary }
 }
