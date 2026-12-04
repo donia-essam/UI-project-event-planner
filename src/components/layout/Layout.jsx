@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
+import Navbar from './Navbar'
 import Footer from './Footer'
 
 // The frame every page shares. <Outlet /> is where the matched child route renders.
@@ -17,7 +18,8 @@ export default function Layout() {
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-canvas">
         Skip to content
       </a>
-      <main id="main-content" className="flex-grow">
+      <Navbar />
+      <main id="main-content" className="grow">
         <Outlet />
       </main>
       <Footer />
