@@ -1,10 +1,12 @@
 // Owner: Nour. Converted from phase2-static/src/event-details.html.
-import { Link, useParams } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useEvents } from '../temp/useEventsStub'         // TEMPORARY: switch to Sama's real useEvents
+import { useAuth } from '../temp/useAuthStub'             // TEMPORARY: switch to Sara's real useAuth
 import EventCardStub from '../temp/EventCardStub'          // TEMPORARY: switch to the real EventCard
 import EventPoster from '../components/events/EventPoster'
 import NotFound from './NotFound'
-import { STATUS_LABELS, categoryLabel, formatPrice, formatTime, longDate } from '../utils/format'
+import { STATUS_LABELS, categoryLabel, formatPrice, formatTime, longDate, weekdayName } from '../utils/format'
 
 // Ticket options are worked out from the event's base price.
 // Free events have a single "Free entry" option.
@@ -21,13 +23,58 @@ function getTicketTiers(event) {
 
 export default function EventDetail() {
   const { id } = useParams() // the :id part of /events/:id
-  const { events, getEvent } = useEvents()
+  const { events, getEvent, saved, attending, toggleSaved, toggleAttending, addToItinerary } = useEvents()
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [tierId, setTierId] = useState('general') // which ticket radio is selected
+
+  // Hooks must run on every render in the same order, so they all come
+  // before this early return.
   const event = getEvent(id)
 
   // A bad id in the URL shows the same 404 page as an unknown route.
   if (!event) return <NotFound />
 
+  const isSaved = saved.includes(event.id)
+  const isAttending = attending.includes(event.id)
+
+  // Guests are sent to login; `from` lets the login page send them back here.
+  function requireLogin() {
+    if (user === null) {
+      navigate('/login', { state: { from: location } })
+      return false
+    }
+    return true
+  }
+
+  function handleSave() {
+    if (!requireLogin()) return
+    if (!isSaved) addToItinerary(event.id) // only add when saving, not when un-saving
+    toggleSaved(event.id)
+  }
+
+  function handleAttend() {
+    if (!requireLogin()) return
+    toggleAttending(event.id)
+  }
+
   const tiers = getTicketTiers(event)
+  // The tier from state, or the first one on sale if that id doesn't exist for
+  // this event (e.g. "pair" on a free event). null means everything is sold out.
+  const selectedTier =
+    tiers.find((t) => t.id === tierId && !t.soldOut) || tiers.find((t) => !t.soldOut) || null
+
+  // Other saved/attending events on the same day whose times overlap this one.
+  // "HH:MM" strings compare correctly as text, so no Date maths needed.
+  const clashes = events.filter(
+    (e) =>
+      e.id !== event.id &&
+      (saved.includes(e.id) || attending.includes(e.id)) &&
+      e.date === event.date &&
+      e.start < event.end &&
+      event.start < e.end,
+  )
 
   // "If you like this": same category, not this event, first 3.
   const related = events.filter((e) => e.category === event.category && e.id !== event.id).slice(0, 3)
@@ -80,11 +127,22 @@ export default function EventDetail() {
                 <fieldset>
                   <legend className="font-display text-2xl">Pick your spot</legend>
                   <div className="mt-4 space-y-3">
-                    {tiers.map((tier, i) => (
-                      <TierOption key={tier.id} tier={tier} defaultChecked={i === 0 && !tier.soldOut} />
+                    {tiers.map((tier) => (
+                      <TierOption
+                        key={tier.id}
+                        tier={tier}
+                        checked={selectedTier !== null && selectedTier.id === tier.id}
+                        onChange={() => setTierId(tier.id)}
+                      />
                     ))}
                   </div>
                 </fieldset>
+
+                {/* aria-live so screen readers hear the new total when the tier changes */}
+                <p className="mt-4 flex items-center justify-between font-bold" aria-live="polite">
+                  <span>Total</span>
+                  <span className="font-display text-2xl">{selectedTier ? formatPrice(selectedTier.price) : 'Sold out'}</span>
+                </p>
 
                 <div className="relative my-6">
                   <div className="-mx-6 border-t-2 border-dashed border-brand/70" aria-hidden="true"></div>
@@ -93,16 +151,26 @@ export default function EventDetail() {
                 </div>
 
                 <div className="space-y-3">
-                  <button type="button" aria-pressed="false" className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand font-bold text-canvas">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" /></svg>
-                    Save to itinerary</button>
-                  <button type="button" aria-pressed="false" className="flex h-12 w-full items-center justify-center gap-2 rounded-lg border-2 border-brand bg-canvas font-bold text-brand">
+                  {/* aria-pressed tells screen readers these are on/off toggle buttons */}
+                  <button type="button" onClick={handleSave} aria-pressed={isSaved} className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand font-bold text-canvas">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill={isSaved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" /></svg>
+                    {isSaved ? 'Saved to itinerary' : 'Save to itinerary'}</button>
+                  <button type="button" onClick={handleAttend} aria-pressed={isAttending} className="flex h-12 w-full items-center justify-center gap-2 rounded-lg border-2 border-brand bg-canvas font-bold text-brand">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 12l5 5L20 6" /></svg>
-                    Mark as attending</button>
+                    {isAttending ? 'Attending' : 'Mark as attending'}</button>
                 </div>
                 <p className="mt-4 text-sm">Tickets are sold by the organizer at the venue.</p>
               </form>
             </section>
+
+            <div className="flex gap-3 rounded-2xl border-2 border-brand p-4">
+              <svg className="mt-0.5 shrink-0 text-brand" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" /></svg>
+              {clashes.length === 0 ? (
+                <p className="text-sm"><span className="font-bold">Fits your plan.</span> Nothing else is saved for {weekdayName(event.date)} at this time, so no clashes.</p>
+              ) : (
+                <p className="text-sm"><span className="font-bold">Heads up.</span> Overlaps with {clashes.map((e) => e.title).join(', ')}.</p>
+              )}
+            </div>
           </div>
         </aside>
 
@@ -183,8 +251,10 @@ export default function EventDetail() {
   )
 }
 
-// One radio row in "Pick your spot". Sold-out tiers keep the Phase 2 faded style.
-function TierOption({ tier, defaultChecked }) {
+// One radio row in "Pick your spot". The radio is controlled: the parent's state
+// decides `checked`, and onChange asks the parent to update it.
+// Sold-out tiers keep the Phase 2 faded, disabled style.
+function TierOption({ tier, checked, onChange }) {
   if (tier.soldOut) {
     return (
       <label className="flex items-center gap-3 rounded-lg border-2 border-brand/40 bg-canvas/60 p-3 opacity-80">
@@ -195,7 +265,7 @@ function TierOption({ tier, defaultChecked }) {
   }
   return (
     <label className="flex cursor-pointer items-center gap-3 rounded-lg border-2 border-brand bg-white p-3">
-      <input type="radio" name="tier" value={tier.id} defaultChecked={defaultChecked} className="h-5 w-5 accent-brand" />
+      <input type="radio" name="tier" value={tier.id} checked={checked} onChange={onChange} className="h-5 w-5 accent-brand" />
       <span className="flex-1"><span className="block font-bold">{tier.label}</span><span className="text-sm">{tier.note}</span></span>
       <span className="font-bold">{formatPrice(tier.price)}</span></label>
   )
