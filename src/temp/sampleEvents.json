@@ -1,0 +1,126 @@
+[
+  {
+    "id": "jazz-on-the-roof",
+    "title": "Jazz on the Roof: Late Set",
+    "category": "music",
+    "city": "Cairo",
+    "venue": "Zamalek Terrace",
+    "address": "26 July Street, Zamalek, Cairo",
+    "date": "2026-11-13",
+    "start": "20:00",
+    "end": "23:30",
+    "price": 18,
+    "status": "selling-fast",
+    "image": null,
+    "description": "The Cairo Quartet have been the house band at Zamalek Terrace every second Friday since spring. Expect a first set of standards, a short break while the sun finishes going down, then a late set of their own tunes.",
+    "schedule": [
+      { "time": "20:00", "label": "Doors open" },
+      { "time": "20:45", "label": "First set: standards" },
+      { "time": "21:45", "label": "Break" },
+      { "time": "22:05", "label": "Late set: originals" }
+    ],
+    "createdBy": null
+  },
+  {
+    "id": "makers-market",
+    "title": "Neighborhood Makers Market",
+    "category": "food",
+    "city": "Cairo",
+    "venue": "Riverside Hall",
+    "address": "Riverside Hall, Corniche El Nil, Cairo",
+    "date": "2026-11-14",
+    "start": "10:00",
+    "end": "14:00",
+    "price": 0,
+    "status": "free",
+    "image": null,
+    "description": "Local makers, bakers and printmakers fill Riverside Hall for a Saturday morning market. Come early for the best pastries.",
+    "schedule": [
+      { "time": "10:00", "label": "Stalls open" },
+      { "time": "12:00", "label": "Live screen-printing demo" },
+      { "time": "14:00", "label": "Market closes" }
+    ],
+    "createdBy": null
+  },
+  {
+    "id": "nile-night-market",
+    "title": "Nile Night Market",
+    "category": "food",
+    "city": "Cairo",
+    "venue": "Maadi Grand Mall",
+    "address": "Maadi Grand Mall, Maadi, Cairo",
+    "date": "2026-11-15",
+    "start": "17:00",
+    "end": "23:00",
+    "price": 0,
+    "status": "free",
+    "image": "/images/night-market.svg",
+    "description": "Street food, lantern-lit stalls and a view of the river. Free entry, pay as you eat.",
+    "schedule": [
+      { "time": "17:00", "label": "Stalls open" },
+      { "time": "20:00", "label": "Live oud on the riverside stage" }
+    ],
+    "createdBy": null
+  },
+  {
+    "id": "open-air-film-night",
+    "title": "Open-Air Film Night",
+    "category": "arts",
+    "city": "Cairo",
+    "venue": "Al-Azhar Park",
+    "address": "Al-Azhar Park, Salah Salem St, Historic Cairo",
+    "date": "2026-11-16",
+    "start": "19:30",
+    "end": "22:00",
+    "price": 180,
+    "status": "selling-fast",
+    "image": "/images/saved-film.svg",
+    "description": "A classic Egyptian film on a big screen under the stars. Bring a blanket; cushions are provided on the lawn.",
+    "schedule": [
+      { "time": "19:30", "label": "Gates open" },
+      { "time": "20:00", "label": "Screening starts" }
+    ],
+    "createdBy": null
+  },
+  {
+    "id": "cairo-tech-meetup",
+    "title": "Cairo Tech Meetup",
+    "category": "tech",
+    "city": "Cairo",
+    "venue": "Innovation Hub",
+    "address": "Innovation Hub, Smart Village, Giza",
+    "date": "2026-11-18",
+    "start": "18:30",
+    "end": "21:00",
+    "price": 15,
+    "status": null,
+    "image": null,
+    "description": "Three short talks from local developers, then pizza and plenty of time to meet people building things in Cairo.",
+    "schedule": [
+      { "time": "18:30", "label": "Doors and networking" },
+      { "time": "19:00", "label": "Lightning talks" },
+      { "time": "20:15", "label": "Pizza and chat" }
+    ],
+    "createdBy": null
+  },
+  {
+    "id": "wheel-throwing",
+    "title": "Wheel-Throwing for Beginners",
+    "category": "arts",
+    "city": "Cairo",
+    "venue": "Fustat Clay Studio",
+    "address": "Fustat Clay Studio, Old Cairo",
+    "date": "2026-11-20",
+    "start": "17:00",
+    "end": "19:00",
+    "price": 25,
+    "status": "sold-out",
+    "image": null,
+    "description": "A hands-on first lesson at the potter's wheel. All clay and tools included; you take home your best bowl after firing.",
+    "schedule": [
+      { "time": "17:00", "label": "Demo and warm-up" },
+      { "time": "17:30", "label": "Your turn at the wheel" }
+    ],
+    "createdBy": null
+  }
+]
