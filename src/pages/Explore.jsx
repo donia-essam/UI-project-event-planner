@@ -98,7 +98,7 @@ export default function Explore({ Modal = DeleteDialog } = {}) {
         <h1 id="explore-title" className="mt-3 max-w-4xl font-display text-4xl leading-tight sm:text-5xl">Find something worth going out for.</h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-plum/70 sm:text-base">Good plans start close to home. Browse what&rsquo;s happening around Cairo.</p>
 
-        <form role="search" onSubmit={e => e.preventDefault()} className="mt-6 grid gap-3 rounded-2xl border border-mist/80 bg-white p-3 sm:grid-cols-[minmax(0,1fr)_210px_auto] sm:items-center sm:gap-0 sm:p-2">
+        <form role="search" onSubmit={e => e.preventDefault()} className="mt-6 grid gap-3 rounded-2xl border border-mist/80 bg-white dark:bg-sand p-3 sm:grid-cols-[minmax(0,1fr)_210px_auto] sm:items-center sm:gap-0 sm:p-2">
           <label className="flex min-h-11 items-center gap-3 px-2 sm:px-4">
             <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-brand" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
             <span className="sr-only">Search events, artists or venues</span>
@@ -109,15 +109,15 @@ export default function Explore({ Modal = DeleteDialog } = {}) {
             <span className="sr-only">City</span>
             <select value={filters.city} onChange={e => setFilters(current => ({ ...current, city: e.target.value }))} className="w-full bg-transparent text-sm focus:outline-none"><option value="">Cairo, Giza &amp; Alexandria</option><option value="Cairo">Cairo</option><option value="Giza">Giza</option><option value="Alexandria">Alexandria</option></select>
           </label>
-          <button type="submit" className="min-h-11 rounded-lg bg-brand px-6 text-sm font-bold text-white hover:bg-plum">Search events</button>
+          <button type="submit" className="min-h-11 rounded-lg bg-brand px-6 text-sm font-bold text-white dark:text-canvas hover:bg-plum">Search events</button>
         </form>
 
         <div className="mt-4 flex items-center gap-2 overflow-x-auto pb-1 text-xs sm:flex-wrap sm:overflow-visible" aria-label="Popular searches">
           <span className="shrink-0 text-plum/65">Popular:</span>
           <button type="button" onClick={setThisWeek} className="shrink-0 rounded-full bg-sand px-4 py-2 font-semibold">This week</button>
-          <button type="button" onClick={() => setFilters(current => ({ ...current, category: "music" }))} className="shrink-0 rounded-full border border-mist bg-white/80 px-4 py-2">Music</button>
-          <button type="button" onClick={() => setFilters(current => ({ ...current, category: "food" }))} className="shrink-0 rounded-full border border-mist bg-white/80 px-4 py-2">Food</button>
-          <button type="button" onClick={() => setFilters(current => ({ ...current, category: "sports" }))} className="shrink-0 rounded-full border border-mist bg-white/80 px-4 py-2">Outdoors</button>
+          <button type="button" onClick={() => setFilters(current => ({ ...current, category: "music" }))} className="shrink-0 rounded-full border border-mist bg-white/80 dark:bg-sand px-4 py-2">Music</button>
+          <button type="button" onClick={() => setFilters(current => ({ ...current, category: "food" }))} className="shrink-0 rounded-full border border-mist bg-white/80 dark:bg-sand px-4 py-2">Food</button>
+          <button type="button" onClick={() => setFilters(current => ({ ...current, category: "sports" }))} className="shrink-0 rounded-full border border-mist bg-white/80 dark:bg-sand px-4 py-2">Outdoors</button>
         </div>
       </section>
 
@@ -125,22 +125,22 @@ export default function Explore({ Modal = DeleteDialog } = {}) {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div><h2 id="results-title" className="font-display text-3xl">Events for your next good day</h2><p className="mt-2 text-sm text-plum/65" aria-live="polite">{sorted.length} {sorted.length === 1 ? "event" : "events"} around Cairo</p></div>
           <div className="flex flex-wrap items-center gap-2 md:gap-3">
-            <Link to="/events/new" className="inline-flex min-h-10 items-center justify-center rounded-lg bg-brand px-4 text-sm font-bold text-white hover:bg-plum">Add event</Link>
+            <Link to="/events/new" className="inline-flex min-h-10 items-center justify-center rounded-lg bg-brand px-4 text-sm font-bold text-white dark:text-canvas hover:bg-plum">Add event</Link>
             <div className="hidden items-center gap-3 md:flex">
-            <label className="flex items-center gap-2 rounded-lg border border-mist bg-white px-4 py-3 text-sm"><span className="text-plum/60">Sort:</span><select value={filters.sort} onChange={e => setFilters(current => ({ ...current, sort: e.target.value }))} className="bg-transparent font-semibold"><option value="date-asc">Soonest</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="title-asc">Title A–Z</option></select></label>
-            <div className="flex rounded-lg border border-mist bg-white p-1" role="group" aria-label="Event layout">
-              <button type="button" aria-pressed={view === "grid"} onClick={() => setView("grid")} className={`grid h-9 w-10 place-items-center rounded-md ${view === "grid" ? "bg-brand text-white" : "text-brand"}`} aria-label="Grid view"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></button>
-              <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")} className={`grid h-9 w-10 place-items-center rounded-md ${view === "list" ? "bg-brand text-white" : "text-brand"}`} aria-label="List view"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="5" cy="6" r=".8" fill="currentColor"/><circle cx="5" cy="12" r=".8" fill="currentColor"/><circle cx="5" cy="18" r=".8" fill="currentColor"/></svg></button>
+            <label className="flex items-center gap-2 rounded-lg border border-mist bg-white dark:bg-sand px-4 py-3 text-sm"><span className="text-plum/60">Sort:</span><select value={filters.sort} onChange={e => setFilters(current => ({ ...current, sort: e.target.value }))} className="bg-transparent font-semibold"><option value="date-asc">Soonest</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="title-asc">Title A–Z</option></select></label>
+            <div className="flex rounded-lg border border-mist bg-white dark:bg-sand p-1" role="group" aria-label="Event layout">
+              <button type="button" aria-pressed={view === "grid"} onClick={() => setView("grid")} className={`grid h-9 w-10 place-items-center rounded-md ${view === "grid" ? "bg-brand text-white dark:text-canvas" : "text-brand"}`} aria-label="Grid view"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></button>
+              <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")} className={`grid h-9 w-10 place-items-center rounded-md ${view === "list" ? "bg-brand text-white dark:text-canvas" : "text-brand"}`} aria-label="List view"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="5" cy="6" r=".8" fill="currentColor"/><circle cx="5" cy="12" r=".8" fill="currentColor"/><circle cx="5" cy="18" r=".8" fill="currentColor"/></svg></button>
             </div>
             </div>
           </div>
         </div>
 
         <div className="mt-5 flex gap-2 md:hidden">
-          <button type="button" onClick={() => setFiltersOpen(true)} className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-mist bg-white text-xs font-semibold text-brand"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4"/></svg>Filters</button>
-          <div className="flex flex-1 rounded-lg border border-mist bg-white p-1" role="group" aria-label="Event layout"><button type="button" aria-pressed={view === "grid"} onClick={() => setView("grid")} className={`flex-1 rounded-md text-xs font-semibold ${view === "grid" ? "bg-brand text-white" : "text-brand"}`}>Grid</button><button type="button" aria-pressed={view === "list"} onClick={() => setView("list")} className={`flex-1 rounded-md text-xs font-semibold ${view === "list" ? "bg-brand text-white" : "text-brand"}`}>List</button></div>
+          <button type="button" onClick={() => setFiltersOpen(true)} className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-mist bg-white dark:bg-sand text-xs font-semibold text-brand"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4"/></svg>Filters</button>
+          <div className="flex flex-1 rounded-lg border border-mist bg-white dark:bg-sand p-1" role="group" aria-label="Event layout"><button type="button" aria-pressed={view === "grid"} onClick={() => setView("grid")} className={`flex-1 rounded-md text-xs font-semibold ${view === "grid" ? "bg-brand text-white dark:text-canvas" : "text-brand"}`}>Grid</button><button type="button" aria-pressed={view === "list"} onClick={() => setView("list")} className={`flex-1 rounded-md text-xs font-semibold ${view === "list" ? "bg-brand text-white dark:text-canvas" : "text-brand"}`}>List</button></div>
         </div>
-        <label className="mt-3 flex min-h-10 items-center justify-between rounded-lg border border-mist bg-white px-3 text-xs md:hidden"><span className="text-plum/60">Sort by</span><select value={filters.sort} onChange={e => setFilters(current => ({ ...current, sort: e.target.value }))} className="bg-transparent font-semibold"><option value="date-asc">Soonest</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="title-asc">Title A–Z</option></select></label>
+        <label className="mt-3 flex min-h-10 items-center justify-between rounded-lg border border-mist bg-white dark:bg-sand px-3 text-xs md:hidden"><span className="text-plum/60">Sort by</span><select value={filters.sort} onChange={e => setFilters(current => ({ ...current, sort: e.target.value }))} className="bg-transparent font-semibold"><option value="date-asc">Soonest</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="title-asc">Title A–Z</option></select></label>
 
         <div className="mt-5 grid gap-6 md:grid-cols-[260px_minmax(0,1fr)]">
           <FilterSidebar filters={filters} onChange={setFilters} counts={categoryCounts} open={filtersOpen} onClose={() => setFiltersOpen(false)} />
@@ -157,12 +157,12 @@ export default function Explore({ Modal = DeleteDialog } = {}) {
                   <span>Showing {(page - 1) * 9 + 1}–{Math.min(page * 9, sorted.length)} of {sorted.length} events</span>
                   {pageCount > 1 ? <nav className="flex items-center gap-1" aria-label="Event pages">
                     <button type="button" onClick={() => setPage(current => Math.max(1, current - 1))} disabled={page === 1} className="rounded-lg px-3 py-2 font-semibold text-brand disabled:cursor-not-allowed disabled:opacity-40">Previous</button>
-                    {Array.from({ length: pageCount }, (_, index) => index + 1).map(number => <button key={number} type="button" onClick={() => setPage(number)} aria-current={page === number ? "page" : undefined} className={`grid h-9 w-9 place-items-center rounded-lg ${page === number ? "bg-brand font-bold text-white" : "hover:bg-white"}`}>{number}</button>)}
+                    {Array.from({ length: pageCount }, (_, index) => index + 1).map(number => <button key={number} type="button" onClick={() => setPage(number)} aria-current={page === number ? "page" : undefined} className={`grid h-9 w-9 place-items-center rounded-lg ${page === number ? "bg-brand font-bold text-white dark:text-canvas" : "hover:bg-white dark:hover:bg-sand"}`}>{number}</button>)}
                     <button type="button" onClick={() => setPage(current => Math.min(pageCount, current + 1))} disabled={page === pageCount} className="rounded-lg px-3 py-2 font-semibold text-brand disabled:cursor-not-allowed disabled:opacity-40">Next <span aria-hidden="true">→</span></button>
                   </nav> : null}
                 </div>
               </>
-            ) : <EmptyState title="No events match those filters" text="Try another search or clear the filters to see all upcoming events." action={<button type="button" onClick={clearFilters} className="min-h-11 rounded-lg bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-plum">Clear filters</button>} />}
+            ) : <EmptyState title="No events match those filters" text="Try another search or clear the filters to see all upcoming events." action={<button type="button" onClick={clearFilters} className="min-h-11 rounded-lg bg-brand px-5 py-2.5 text-sm font-bold text-white dark:text-canvas hover:bg-plum">Clear filters</button>} />}
           </div>
         </div>
       </section>
@@ -172,7 +172,7 @@ export default function Explore({ Modal = DeleteDialog } = {}) {
           <p className="mt-3 text-sm leading-6 text-plum/75">Delete &ldquo;{pendingDelete.title}&rdquo;? This will also remove it from saved lists and itineraries.</p>
           <div className="mt-6 flex justify-end gap-3">
             <button type="button" onClick={() => setPendingDelete(null)} className="min-h-11 rounded-lg border border-brand px-4 text-sm font-bold text-brand">Cancel</button>
-            <button type="button" onClick={() => { deleteEvent(pendingDelete.id); setPendingDelete(null); }} className="min-h-11 rounded-lg bg-plum px-4 text-sm font-bold text-white">Delete event</button>
+            <button type="button" onClick={() => { deleteEvent(pendingDelete.id); setPendingDelete(null); }} className="min-h-11 rounded-lg bg-plum px-4 text-sm font-bold text-white dark:text-canvas">Delete event</button>
           </div>
         </> : null}
       </Modal>
