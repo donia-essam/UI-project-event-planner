@@ -2,16 +2,22 @@ import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import Navbar from './Navbar'
 import Footer from './Footer'
+import { useLocalStorage } from '../../hooks/useLocalStorage'
 
 // The frame every page shares. <Outlet /> is where the matched child route renders.
 export default function Layout() {
   const { pathname } = useLocation()
+  const [theme] = useLocalStorage('ep_theme', 'light')
 
   // In an SPA the browser doesn't reset scroll on navigation, so we do it
   // ourselves whenever the path changes.
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [pathname])
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+  }, [theme])
 
   return (
     <div className="flex min-h-screen flex-col">
