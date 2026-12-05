@@ -1,9 +1,8 @@
 // Owner: Nour. Converted from phase2-static/src/event-details.html.
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { useEvents } from '../temp/useEventsStub'         // TEMPORARY: switch to Sama's real useEvents
-import { useAuth } from '../temp/useAuthStub'             // TEMPORARY: switch to Sara's real useAuth
-import EventCardStub from '../temp/EventCardStub'          // TEMPORARY: switch to the real EventCard
+import { useEvents } from '../context/EventsContext'
+import EventCard from '../components/events/EventCard'
 import EventPoster from '../components/events/EventPoster'
 import NotFound from './NotFound'
 import { STATUS_LABELS, categoryLabel, formatPrice, formatTime, longDate, weekdayName } from '../utils/format'
@@ -23,8 +22,7 @@ function getTicketTiers(event) {
 
 export default function EventDetail() {
   const { id } = useParams() // the :id part of /events/:id
-  const { events, getEvent, saved, attending, toggleSaved, toggleAttending, addToItinerary } = useEvents()
-  const { user } = useAuth()
+  const { events, loading, getEvent, saved, attending, toggleSaved, toggleAttending, addToItinerary, user } = useEvents()
   const navigate = useNavigate()
   const location = useLocation()
   const [tierId, setTierId] = useState('general') // which ticket radio is selected
@@ -34,6 +32,7 @@ export default function EventDetail() {
   const event = getEvent(id)
 
   // A bad id in the URL shows the same 404 page as an unknown route.
+  if (loading) return <p className="mx-auto max-w-7xl px-4 py-10 sm:px-8" role="status">Loading event…</p>
   if (!event) return <NotFound />
 
   const isSaved = saved.includes(event.id)
@@ -241,7 +240,7 @@ export default function EventDetail() {
           <ul className="-mx-4 mt-6 flex snap-x gap-4 overflow-x-auto px-4 pb-2 sm:-mx-8 sm:px-8 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0" role="list">
             {related.map((e) => (
               <li key={e.id} className="w-72 shrink-0 snap-start md:w-auto">
-                <EventCardStub event={e} />
+                <EventCard event={e} />
               </li>
             ))}
           </ul>
