@@ -1,8 +1,8 @@
 export default function Button({ variant = "primary", children, ...rest }) {
   const styles =
     variant === "primary"
-      ? "bg-[#3E4B8E] text-white"
-      : "border border-[#3E4B8E] text-[#3E4B8E]";
+      ? "bg-brand text-white dark:text-canvas"
+      : "border-2 border-brand text-brand";
   return (
     <button className={`px-4 py-2 rounded-lg font-bold ${styles}`} {...rest}>
       {children}

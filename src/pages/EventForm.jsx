@@ -120,7 +120,7 @@ export default function EventForm() {
       {messages.length > 0 && (
         <div
           role="alert"
-          className="mb-4 rounded-lg border border-red-700 p-3 text-red-700"
+          className="mb-4 rounded-lg border border-red-700 dark:border-red-300 p-3 text-red-700 dark:text-red-300"
         >
           <p className="font-bold">Please fix these:</p>
           <ul className="list-disc pl-5">

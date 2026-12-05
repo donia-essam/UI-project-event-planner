@@ -45,7 +45,7 @@ export default function Login() {
       {messages.length > 0 && (
         <div
           role="alert"
-          className="mb-4 rounded-lg border border-red-700 p-3 text-red-700"
+          className="mb-4 rounded-lg border border-red-700 dark:border-red-300 p-3 text-red-700 dark:text-red-300"
         >
           Please fix {messages.length} error{messages.length > 1 ? "s" : ""}{" "}
           below.
@@ -72,7 +72,7 @@ export default function Login() {
           onChange={handleChange}
           error={errors.password}
         />
-        <p aria-live="polite" className="text-red-700 mb-3">
+        <p aria-live="polite" className="text-red-700 dark:text-red-300 mb-3">
           {formError}
         </p>
         <Button type="submit">Log in</Button>

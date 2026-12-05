@@ -32,7 +32,7 @@ export default function Modal({ open, title, onClose, children }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className="bg-white text-[#3D1534] rounded-xl p-6 max-w-sm w-full"
+        className="bg-white dark:bg-sand text-plum rounded-xl p-6 max-w-sm w-full"
         onClick={(e) => e.stopPropagation()}
       >
         <h2 id="modal-title" className="text-xl font-bold mb-3">
