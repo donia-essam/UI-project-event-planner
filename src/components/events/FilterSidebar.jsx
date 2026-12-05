@@ -15,7 +15,7 @@ function FieldLabel({ children }) {
 export default function FilterSidebar({ filters, onChange, counts = {}, open = false, onClose }) {
   const change = (key, value) => onChange({ ...filters, [key]: value });
   const panel = prefix => (
-    <div className="space-y-5 rounded-xl border border-mist/70 bg-white p-5">
+    <div className="space-y-5 rounded-xl border border-mist/70 bg-white dark:bg-sand p-5">
       <div className="flex items-center justify-between border-b border-mist/50 pb-4">
         <h2 className="font-bold">Filters</h2>
         <button type="button" onClick={() => onChange({ q: "", category: "", city: "", price: "any", from: "", to: "", sort: "date-asc" })} className="text-xs font-bold text-brand hover:underline">Reset</button>
@@ -56,7 +56,7 @@ export default function FilterSidebar({ filters, onChange, counts = {}, open = f
           {cities.map(city => <option key={city || "all"} value={city}>{city || "All cities"}</option>)}
         </select>
       </div>
-      {onClose ? <button type="button" onClick={onClose} className="min-h-11 w-full rounded-lg bg-brand px-4 text-sm font-bold text-white md:hidden">Show events</button> : null}
+      {onClose ? <button type="button" onClick={onClose} className="min-h-11 w-full rounded-lg bg-brand px-4 text-sm font-bold text-white dark:text-canvas md:hidden">Show events</button> : null}
     </div>
   );
 

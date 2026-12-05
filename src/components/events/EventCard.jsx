@@ -11,7 +11,7 @@ export default function EventCard({ event, actions, view = "grid", badgeVariant 
   const badge = badgeVariant ?? event.status;
 
   return (
-    <article className={`overflow-hidden rounded-2xl border border-mist/70 bg-white/80 transition hover:shadow-md ${isList ? "sm:flex" : ""}`}>
+    <article className={`overflow-hidden rounded-2xl border border-mist/70 bg-white/80 dark:bg-sand/60 transition hover:shadow-md ${isList ? "sm:flex" : ""}`}>
       <Link to={`/events/${encodeURIComponent(event.id)}`} className={`group block ${isList ? "sm:w-52 sm:shrink-0" : ""}`} aria-label={`View ${event.title} details`}>
         <div className={`relative overflow-hidden ${isList ? "h-36 sm:h-full sm:min-h-44" : "h-40 sm:h-44"}`}>
           <EventPoster event={event} className="h-full w-full object-cover" />
@@ -27,7 +27,7 @@ export default function EventCard({ event, actions, view = "grid", badgeVariant 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">
           <span className="text-sm font-bold text-brand">{priceLabel(event.price)}</span>
           {actions ? <div className="flex flex-wrap items-center gap-2">{typeof actions === "function" ? actions(event) : actions}</div> : (
-            <Link to={`/events/${encodeURIComponent(event.id)}`} className="rounded-lg bg-brand px-3 py-2 text-xs font-bold text-white hover:bg-plum">View event</Link>
+            <Link to={`/events/${encodeURIComponent(event.id)}`} className="rounded-lg bg-brand px-3 py-2 text-xs font-bold text-white dark:text-canvas hover:bg-plum">View event</Link>
           )}
         </div>
       </div>
