@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../temp/useAuthStub' // TEMPORARY: switch to Sara's real useAuth
+import { useEvents } from '../../context/EventsContext'
 
 // One list drives both the desktop and the mobile menu, so they never drift apart.
 const links = [
@@ -22,6 +23,8 @@ function mobileLinkClass({ isActive }) {
 export default function Navbar() {
   const [open, setOpen] = useState(false) // is the mobile menu showing?
   const { user, logout } = useAuth()
+  const { profile } = useEvents()
+  const displayName = user?.name || profile.name
   const navigate = useNavigate()
 
   function closeMenu() {
@@ -54,6 +57,7 @@ export default function Navbar() {
           {/* Desktop account area: guests see Login/Register, signed-in users see their name */}
           {user === null ? (
             <>
+              {displayName && <Link to="/profile" className="hidden font-medium hover:underline md:inline-block">{displayName}</Link>}
               <Link to="/login" className="hidden rounded-lg border-2 border-brand px-5 py-2.5 font-medium text-brand md:inline-block">Login</Link>
               <Link to="/register" className="hidden rounded-lg bg-brand px-5 py-2.5 font-medium text-canvas md:inline-block">Register</Link>
             </>
@@ -89,6 +93,7 @@ export default function Navbar() {
             ))}
             {user === null ? (
               <>
+                {displayName && <NavLink to="/profile" className={mobileLinkClass} onClick={closeMenu}>{displayName}</NavLink>}
                 <NavLink to="/login" className={mobileLinkClass} onClick={closeMenu}>Login</NavLink>
                 <NavLink to="/register" className={mobileLinkClass} onClick={closeMenu}>Register</NavLink>
               </>
