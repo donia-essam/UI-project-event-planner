@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import seedEvents from "../data/events.json";
+import { useEvents } from "../context/EventsContext";
+import { useLocalStorage } from "../hooks/useLocalStorage";
 import EventCard from "../components/events/EventCard";
 import EmptyState from "../components/events/EmptyState";
 import FilterSidebar from "../components/events/FilterSidebar";
@@ -29,20 +30,14 @@ function DeleteDialog({ open, title, onClose, children }) {
   );
 }
 
-export default function Explore({ events: suppliedEvents, user = null, deleteEvent = () => {}, addToItinerary, Modal = DeleteDialog }) {
+export default function Explore({ Modal = DeleteDialog } = {}) {
+  const { events, loading, user, deleteEvent, addToItinerary } = useEvents();
   const [searchParams] = useSearchParams();
-  const events = Array.isArray(suppliedEvents) ? suppliedEvents : seedEvents;
   const [filters, setFilters] = useState(() => readInitialFilters(searchParams));
   const [page, setPage] = useState(1);
-  const [view, setView] = useState(() => {
-    try { return localStorage.getItem("ep_view") || "grid"; } catch { return "grid"; }
-  });
+  const [view, setView] = useLocalStorage("ep_view", "grid");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [pendingDelete, setPendingDelete] = useState(null);
-
-  useEffect(() => {
-    try { localStorage.setItem("ep_view", view); } catch { /* Storage can be unavailable in private browsing. */ }
-  }, [view]);
 
   useEffect(() => setPage(1), [filters.q, filters.category, filters.city, filters.price, filters.from, filters.to, filters.sort]);
 
@@ -81,6 +76,8 @@ export default function Explore({ events: suppliedEvents, user = null, deleteEve
     const localDate = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
     setFilters(current => ({ ...current, from: localDate(from), to: localDate(to) }));
   };
+
+  if (loading) return <p className="mx-auto max-w-7xl px-4 py-10 sm:px-8" role="status">Loading events…</p>;
 
   const eventActions = event => (
     <>

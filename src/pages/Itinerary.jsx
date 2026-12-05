@@ -1,19 +1,11 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Link } from "react-router-dom";
-import seedEvents from "../data/events.json";
+import { useEvents } from "../context/EventsContext";
 import EmptyState from "../components/events/EmptyState";
+import { formatTime, longDate } from "../utils/format";
 
-function eventTime(value) {
-  if (!value) return "Time to be confirmed";
-  const [hour, minute] = value.split(":").map(Number);
-  const suffix = hour >= 12 ? "PM" : "AM";
-  return `${hour % 12 || 12}:${String(minute ?? 0).padStart(2, "0")} ${suffix}`;
-}
-
-function displayDate(value) {
-  const date = new Date(`${value}T12:00:00`);
-  return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat("en", { weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(date);
-}
+const eventTime = value => value ? formatTime(value) : "Time to be confirmed";
+const displayDate = value => longDate(value);
 
 function overlaps(a, b) {
   return a.date === b.date && a.start < b.end && b.start < a.end;
@@ -45,8 +37,8 @@ function normaliseItems(itinerary, events) {
   }).filter(Boolean);
 }
 
-export default function Itinerary({ events: suppliedEvents, itinerary = [], moveInItinerary = () => {}, removeFromItinerary = () => {} }) {
-  const events = Array.isArray(suppliedEvents) ? suppliedEvents : seedEvents;
+export default function Itinerary() {
+  const { events, loading, itinerary, moveInItinerary, removeFromItinerary } = useEvents();
   const moveFocusId = useRef(null);
   const itemRefs = useRef(new Map());
 
@@ -74,6 +66,13 @@ export default function Itinerary({ events: suppliedEvents, itinerary = [], move
 
   const allItems = days.flatMap(day => day.items);
   const conflictsFor = item => allItems.filter(other => other.id !== item.id && overlaps(item, other));
+  const moveWithinDay = (item, dayItems, index, direction) => {
+    const neighbor = dayItems[index + (direction === "up" ? -1 : 1)];
+    if (!neighbor) return;
+    const swaps = Math.abs(item.order - neighbor.order);
+    moveFocusId.current = item.id;
+    for (let step = 0; step < swaps; step += 1) moveInItinerary(item.id, direction);
+  };
 
   const exportCalendar = () => {
     const entries = allItems.map(item => [
@@ -95,6 +94,8 @@ export default function Itinerary({ events: suppliedEvents, itinerary = [], move
     anchor.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
+
+  if (loading) return <p className="mx-auto max-w-7xl px-4 py-10 sm:px-8" role="status">Loading events…</p>;
 
   if (!allItems.length) {
     return <div className="mx-auto max-w-5xl px-4 py-10 sm:px-8"><EmptyState title="Your itinerary is waiting" text="Save an event to start building a day out. You can arrange events by day and export your plan when it is ready." action={<Link to="/events" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-plum">Explore events</Link>} /></div>;
@@ -133,8 +134,8 @@ export default function Itinerary({ events: suppliedEvents, itinerary = [], move
                           {conflicts.map(other => <p key={`${other.id}-${other.date}`} role="status" className="mt-3 rounded-lg border border-plum/20 bg-sand/60 px-3 py-2 text-xs font-semibold text-plum">Time conflict with {other.title} ({eventTime(other.start)}–{eventTime(other.end)}).</p>)}
                         </div>
                         <div className="flex items-center justify-end gap-1 print:hidden">
-                          <button type="button" data-itinerary-control onClick={() => { moveFocusId.current = item.id; moveInItinerary(item.id, "up"); }} disabled={index === 0} aria-label={`Move “${item.title}” earlier`} title="Move earlier" className="grid h-10 w-10 place-items-center rounded-lg border border-mist text-brand hover:bg-sand disabled:cursor-not-allowed disabled:opacity-35"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button>
-                          <button type="button" data-itinerary-control onClick={() => { moveFocusId.current = item.id; moveInItinerary(item.id, "down"); }} disabled={index === day.items.length - 1} aria-label={`Move “${item.title}” later`} title="Move later" className="grid h-10 w-10 place-items-center rounded-lg border border-mist text-brand hover:bg-sand disabled:cursor-not-allowed disabled:opacity-35"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m6 10 6 6 6-6"/></svg></button>
+                          <button type="button" data-itinerary-control onClick={() => moveWithinDay(item, day.items, index, "up")} disabled={index === 0} aria-label={`Move “${item.title}” earlier`} title="Move earlier" className="grid h-10 w-10 place-items-center rounded-lg border border-mist text-brand hover:bg-sand disabled:cursor-not-allowed disabled:opacity-35"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button>
+                          <button type="button" data-itinerary-control onClick={() => moveWithinDay(item, day.items, index, "down")} disabled={index === day.items.length - 1} aria-label={`Move “${item.title}” later`} title="Move later" className="grid h-10 w-10 place-items-center rounded-lg border border-mist text-brand hover:bg-sand disabled:cursor-not-allowed disabled:opacity-35"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m6 10 6 6 6-6"/></svg></button>
                           <button type="button" onClick={() => removeFromItinerary(item.id)} aria-label={`Remove “${item.title}” from itinerary`} className="ml-1 grid h-10 w-10 place-items-center rounded-lg text-plum/70 hover:bg-sand hover:text-plum"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5"/></svg></button>
                         </div>
                       </article>
