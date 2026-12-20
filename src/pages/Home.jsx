@@ -1,10 +1,11 @@
 // Owner: Nour. Converted from phase2-static/src/index.html (main content only;
 // the navbar and footer come from Layout).
 import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { useEvents } from '../temp/useEventsStub' // TEMPORARY: switch to Sama's real useEvents
-import { useAuth } from '../temp/useAuthStub'     // TEMPORARY: switch to Sara's real useAuth
+import { Link, useNavigate } from 'react-router-dom'
+import { useEvents } from '../context/EventsContext'
+import { useRequireLogin } from '../hooks/useRequireLogin'
 import EventPoster from '../components/events/EventPoster'
+import StatusMessage from '../components/ui/StatusMessage'
 import { CATEGORIES, STATUS_LABELS, categoryLabel, dateParts, formatPrice, formatTime, shortDate, todayISO } from '../utils/format'
 
 // One icon per category id. Kept here because only the home page shows them.
@@ -17,10 +18,10 @@ const CATEGORY_ICONS = {
 }
 
 export default function Home() {
-  const { events, saved, toggleSaved, addToItinerary } = useEvents()
-  const { user } = useAuth()
+  // Events come from the shared EventsContext, which loads them from Donia's mock API.
+  const { events, loading, error, retryEvents, saved, itinerary, toggleSaved, addToItinerary, removeFromItinerary } = useEvents()
+  const requireLogin = useRequireLogin()
   const navigate = useNavigate()
-  const location = useLocation()
 
   // Controlled search inputs: React state is the single source of truth.
   const [q, setQ] = useState('')
@@ -42,14 +43,18 @@ export default function Home() {
 
   const freeCount = events.filter((e) => e.price === 0).length
 
-  // Saving needs an account: guests go to login and come back here afterwards.
+  // Itinerary action: adds the event to (or removes it from) the itinerary.
+  // The saved list is kept in step because the Dashboard counts saved events.
+  // Guests are sent to login first (see useRequireLogin).
   function handleSave(id) {
-    if (user === null) {
-      navigate('/login', { state: { from: location } })
-      return
+    if (!requireLogin()) return
+    if (itinerary.includes(id)) {
+      removeFromItinerary(id)
+      if (saved.includes(id)) toggleSaved(id)
+    } else {
+      addToItinerary(id)
+      if (!saved.includes(id)) toggleSaved(id)
     }
-    if (!saved.includes(id)) addToItinerary(id)
-    toggleSaved(id)
   }
 
   return (
@@ -104,9 +109,14 @@ export default function Home() {
           <Link to="/events" className="font-bold text-brand underline">Browse all {events.length} events</Link>
         </div>
 
-        {featured ? (
+        {/* Shared status UI: error (with Retry) first, then loading, then the events. */}
+        {error ? (
+          <StatusMessage error={error} onRetry={retryEvents} />
+        ) : loading ? (
+          <StatusMessage loading label="Loading this week's events…" />
+        ) : featured ? (
           <div className="mt-8 grid gap-8 lg:grid-cols-3">
-            <FeaturedEvent event={featured} isSaved={saved.includes(featured.id)} onSave={() => handleSave(featured.id)} />
+            <FeaturedEvent event={featured} isSaved={itinerary.includes(featured.id)} onSave={() => handleSave(featured.id)} />
             <ul className="flex flex-col gap-4" role="list" aria-label="More events this week">
               {shortlist.map((e) => (
                 <ShortlistItem key={e.id} event={e} />

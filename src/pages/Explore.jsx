@@ -1,22 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useEvents } from "../context/EventsContext";
 import { useLocalStorage } from "../hooks/useLocalStorage";
+import { useUrlFilters } from "../hooks/useUrlFilters";
+import StatusMessage from "../components/ui/StatusMessage";
 import EventCard from "../components/events/EventCard";
 import EmptyState from "../components/events/EmptyState";
 import FilterSidebar from "../components/events/FilterSidebar";
 
 const emptyFilters = { q: "", category: "", city: "", price: "any", from: "", to: "", sort: "date-asc" };
-
-function readInitialFilters(params) {
-  return {
-    ...emptyFilters,
-    q: params.get("q") || "",
-    category: params.get("category") || "",
-    city: params.get("city") || "",
-    price: params.get("price") || "any",
-  };
-}
 
 function DeleteDialog({ open, title, onClose, children }) {
   if (!open) return null;
@@ -31,15 +23,15 @@ function DeleteDialog({ open, title, onClose, children }) {
 }
 
 export default function Explore({ Modal = DeleteDialog } = {}) {
-  const { events, loading, user, deleteEvent, addToItinerary, itinerary } = useEvents();
+  const { events, loading, error, retryEvents, user, deleteEvent, addToItinerary, itinerary } = useEvents();
   const [notice, setNotice] = useState("");
   useEffect(() => {
     if (!notice) return;
     const timer = window.setTimeout(() => setNotice(""), 3000);
     return () => window.clearTimeout(timer);
   }, [notice]);
-  const [searchParams] = useSearchParams();
-  const [filters, setFilters] = useState(() => readInitialFilters(searchParams));
+  // Filters live in the URL (?q=…&category=…), so refresh, Back and shared links keep them.
+  const [filters, setFilters] = useUrlFilters(emptyFilters);
   const [page, setPage] = useState(1);
   const [view, setView] = useLocalStorage("ep_view", "grid");
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -110,7 +102,8 @@ export default function Explore({ Modal = DeleteDialog } = {}) {
     </>
   ), [addToItinerary, user, itinerary]);
 
-  if (loading) return <p className="mx-auto max-w-7xl px-4 py-10 sm:px-8" role="status">Loading events…</p>;
+  if (error) return <StatusMessage error={error} onRetry={retryEvents} />;
+  if (loading) return <StatusMessage loading label="Loading events…" />;
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-14 pt-8 sm:px-8 sm:pt-10">

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useEvents } from "../context/EventsContext";
 import EmptyState from "../components/events/EmptyState";
+import StatusMessage from "../components/ui/StatusMessage";
 import { formatTime, longDate } from "../utils/format";
 
 const eventTime = value => value ? formatTime(value) : "Time to be confirmed";
@@ -39,7 +40,7 @@ function normaliseItems(itinerary, events) {
 }
 
 export default function Itinerary() {
-  const { events, loading, itinerary, moveInItinerary, removeFromItinerary } = useEvents();
+  const { events, loading, error, retryEvents, itinerary, moveInItinerary, removeFromItinerary } = useEvents();
   const moveFocusId = useRef(null);
   const itemRefs = useRef(new Map());
 
@@ -96,7 +97,8 @@ export default function Itinerary() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  if (loading) return <p className="mx-auto max-w-7xl px-4 py-10 sm:px-8" role="status">Loading events…</p>;
+  if (error) return <StatusMessage error={error} onRetry={retryEvents} />;
+  if (loading) return <StatusMessage loading label="Loading your itinerary…" />;
 
   if (!allItems.length) {
     return <div className="mx-auto max-w-5xl px-4 py-10 sm:px-8"><EmptyState title="Your itinerary is waiting" text="Save an event to start building a day out. You can arrange events by day and export your plan when it is ready." action={<Link to="/events" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-plum">Explore events</Link>} /></div>;

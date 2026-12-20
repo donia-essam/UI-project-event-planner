@@ -11,7 +11,9 @@ import { EventsProvider } from "./context/EventsContext";
 // <Link>, <NavLink>, useLocation, useParams, etc.
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <BrowserRouter>
+    {/* useTransitions={false}: URL changes update the page right away, so a search
+        box that reads its value from the URL (Explore) never lags or jumps. */}
+    <BrowserRouter useTransitions={false}>
       <ThemeProvider>
         <AuthProvider>
           <EventsProvider>
