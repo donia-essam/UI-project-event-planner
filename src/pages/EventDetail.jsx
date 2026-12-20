@@ -1,7 +1,9 @@
 // Owner: Nour. Converted from phase2-static/src/event-details.html.
 import { useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { useEvents } from '../context/EventsContext'
+import { useRequireLogin } from '../hooks/useRequireLogin'
+import StatusMessage from '../components/ui/StatusMessage'
 import EventCard from '../components/events/EventCard'
 import EventPoster from '../components/events/EventPoster'
 import NotFound from './NotFound'
@@ -22,35 +24,40 @@ function getTicketTiers(event) {
 
 export default function EventDetail() {
   const { id } = useParams() // the :id part of /events/:id
-  const { events, loading, getEvent, saved, attending, toggleSaved, toggleAttending, addToItinerary, user } = useEvents()
-  const navigate = useNavigate()
-  const location = useLocation()
+  const {
+    events, loading, error, getEvent,
+    saved, attending, itinerary,
+    toggleSaved, toggleAttending, addToItinerary, removeFromItinerary,
+  } = useEvents()
+  const requireLogin = useRequireLogin() // guests -> /login, then back here
   const [tierId, setTierId] = useState('general') // which ticket radio is selected
 
   // Hooks must run on every render in the same order, so they all come
-  // before this early return.
+  // before the early returns below.
   const event = getEvent(id)
 
+  // Three states before we can show the page:
+  if (loading) return <StatusMessage type="loading" message="Loading event…" />
+  // The Layout already shows the error box with a Retry button. We return
+  // nothing here so a failed load isn't mistaken for "event not found".
+  if (error) return null
   // A bad id in the URL shows the same 404 page as an unknown route.
-  if (loading) return <p className="mx-auto max-w-7xl px-4 py-10 sm:px-8" role="status">Loading event…</p>
   if (!event) return <NotFound />
 
-  const isSaved = saved.includes(event.id)
+  const isSaved = itinerary.includes(event.id)
   const isAttending = attending.includes(event.id)
 
-  // Guests are sent to login; `from` lets the login page send them back here.
-  function requireLogin() {
-    if (user === null) {
-      navigate('/login', { state: { from: location } })
-      return false
-    }
-    return true
-  }
-
+  // Itinerary action: add the event to the itinerary, or take it off again.
+  // The saved list is kept in step because the Dashboard counts saved events.
   function handleSave() {
     if (!requireLogin()) return
-    if (!isSaved) addToItinerary(event.id) // only add when saving, not when un-saving
-    toggleSaved(event.id)
+    if (isSaved) {
+      removeFromItinerary(event.id)
+      if (saved.includes(event.id)) toggleSaved(event.id)
+    } else {
+      addToItinerary(event.id)
+      if (!saved.includes(event.id)) toggleSaved(event.id)
+    }
   }
 
   function handleAttend() {
@@ -158,6 +165,9 @@ export default function EventDetail() {
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 12l5 5L20 6" /></svg>
                     {isAttending ? 'Attending' : 'Mark as attending'}</button>
                 </div>
+                {isSaved && (
+                  <p className="mt-4 text-sm"><Link to="/itinerary" className="font-bold text-brand underline">Open your itinerary</Link></p>
+                )}
                 <p className="mt-4 text-sm">Tickets are sold by the organizer at the venue.</p>
               </form>
             </section>
