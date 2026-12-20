@@ -1,0 +1,36 @@
+
+ RUN  v3.2.7 /home/claude/flat
+
+ ✓ tests/eventsService.test.js (6 tests) 3552ms
+   ✓ eventsService (mock REST API) > POST creates an event  1014ms
+   ✓ eventsService (mock REST API) > PUT updates only the changed fields and keeps the id  508ms
+   ✓ eventsService (mock REST API) > DELETE removes the event  506ms
+   ✓ eventsService (mock REST API) > reports 404 style errors for unknown events  1010ms
+ ✓ tests/EventsContext.test.jsx (7 tests) 2677ms
+   ✓ EventsContext (shared state) > loads events and exposes them through the hook  331ms
+   ✓ EventsContext (shared state) > toggleSaved adds and removes an id  315ms
+   ✓ EventsContext (shared state) > attending a paid event records a purchase and un-attending removes it  312ms
+   ✓ EventsContext (shared state) > attending a free event does not create a purchase  312ms
+   ✓ EventsContext (shared state) > addEvent and deleteEvent keep user lists in sync (CRUD)  821ms
+   ✓ EventsContext (shared state) > reports an error and retries successfully  575ms
+ ✓ tests/Dashboard.test.jsx (4 tests) 1644ms
+   ✓ Dashboard page > shows a loading status first, then the statistics from shared state  370ms
+   ✓ Dashboard page > renders the three accessible charts  330ms
+   ✓ Dashboard page > shows an error with retry when events fail to load, then recovers  645ms
+ ✓ tests/Profile.test.jsx (4 tests) 1472ms
+   ✓ Profile page > shows the saved profile and activity summary  325ms
+   ✓ Profile page > validates the name before saving  382ms
+   ✓ Profile page > saves changes to shared state and localStorage  461ms
+   ✓ Profile page > remembers the dark theme choice  303ms
+ ✓ tests/StatusMessage.test.jsx (4 tests) 174ms
+ ✓ tests/ProtectedRoute.test.jsx (3 tests) 36ms
+ ✓ tests/useLocalStorage.test.jsx (4 tests) 20ms
+ ✓ tests/format.test.js (5 tests) 17ms
+ ✓ tests/dashboardStats.test.js (7 tests) 12ms
+ ✓ tests/validators.test.js (6 tests) 6ms
+
+ Test Files  10 passed (10)
+      Tests  50 passed (50)
+   Start at  19:52:36
+   Duration  17.71s (transform 352ms, setup 1.61s, collect 824ms, tests 9.61s, environment 3.28s, prepare 893ms)
+
