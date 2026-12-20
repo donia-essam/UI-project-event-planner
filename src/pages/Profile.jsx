@@ -1,30 +1,25 @@
 import { useEffect, useState } from 'react'
 import StatCard from '../components/ui/StatCard'
 import { useEvents } from '../context/EventsContext'
+import { useTheme } from '../context/ThemeContext'
 import { CATEGORIES } from '../utils/format'
-import { useLocalStorage } from '../hooks/useLocalStorage'
 
 const CITIES = ['Cairo', 'Giza', 'Alexandria', 'Mansoura', 'Other']
 
 export default function Profile() {
   const { saved, attending, purchases, profile, updateProfile, user } = useEvents()
+  const { theme, setTheme } = useTheme()
   const [name, setName] = useState(profile.name || user?.name || '')
   const [homeCity, setHomeCity] = useState(profile.homeCity || 'Cairo')
   const [favoriteCategories, setFavoriteCategories] = useState(profile.favoriteCategories || [])
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
-  const [theme, setTheme] = useLocalStorage('ep_theme', 'light')
 
-  // If the stored profile changes (for example after switching accounts), refresh the form.
   useEffect(() => {
     setName(profile.name || user?.name || '')
     setHomeCity(profile.homeCity || 'Cairo')
     setFavoriteCategories(profile.favoriteCategories || [])
   }, [profile, user])
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark')
-  }, [theme])
 
   function toggleCategory(categoryId) {
     setFavoriteCategories((previous) => previous.includes(categoryId)
@@ -66,12 +61,12 @@ export default function Profile() {
 
         <div>
           <label htmlFor="profile-name" className="mb-2 block font-bold">Name</label>
-          <input id="profile-name" value={name} onChange={(event) => setName(event.target.value)} className="w-full rounded-lg border-2 border-mist bg-white px-4 py-3 text-plum" placeholder="Enter your name" />
+          <input id="profile-name" value={name} onChange={(event) => setName(event.target.value)} className="w-full rounded-lg border-2 border-mist bg-white px-4 py-3 text-plum dark:bg-sand" placeholder="Enter your name" />
         </div>
 
         <div>
           <label htmlFor="profile-city" className="mb-2 block font-bold">Home city</label>
-          <select id="profile-city" value={homeCity} onChange={(event) => setHomeCity(event.target.value)} className="w-full rounded-lg border-2 border-mist bg-white px-4 py-3 text-plum">
+          <select id="profile-city" value={homeCity} onChange={(event) => setHomeCity(event.target.value)} className="w-full rounded-lg border-2 border-mist bg-white px-4 py-3 text-plum dark:bg-sand">
             {CITIES.map((city) => <option key={city} value={city}>{city}</option>)}
           </select>
         </div>
@@ -84,17 +79,17 @@ export default function Profile() {
           </div>
         </fieldset>
 
-        {error && <p className="text-sm font-bold text-red-700" role="alert">{error}</p>}
-        {message && <p className="text-sm font-bold text-green-700" role="status" aria-live="polite">{message}</p>}
-        <button type="submit" className="rounded-lg bg-brand px-6 py-3 font-bold text-canvas">Save profile</button>
+        {error && <p className="text-sm font-bold text-red-700 dark:text-red-300" role="alert">{error}</p>}
+        {message && <p className="text-sm font-bold text-green-700 dark:text-green-300" role="status" aria-live="polite">{message}</p>}
+        <button type="submit" className="rounded-lg bg-brand px-6 py-3 font-bold text-white dark:text-canvas">Save profile</button>
       </form>
 
       <section className="mt-8 rounded-2xl border-2 border-brand bg-white p-6 dark:bg-slate-900 dark:text-slate-100">
         <h2 className="font-display text-2xl">Appearance</h2>
         <p className="mt-1 text-sm opacity-70">Your choice is saved on this device.</p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <button type="button" onClick={() => setTheme('light')} aria-pressed={theme === 'light'} className={`rounded-lg border-2 px-5 py-3 font-bold ${theme === 'light' ? 'border-brand bg-brand text-canvas' : 'border-mist'}`}>Light</button>
-          <button type="button" onClick={() => setTheme('dark')} aria-pressed={theme === 'dark'} className={`rounded-lg border-2 px-5 py-3 font-bold ${theme === 'dark' ? 'border-brand bg-brand text-canvas' : 'border-mist'}`}>Dark</button>
+          <button type="button" onClick={() => setTheme('light')} aria-pressed={theme === 'light'} className={`rounded-lg border-2 px-5 py-3 font-bold ${theme === 'light' ? 'border-brand bg-brand text-white dark:text-canvas' : 'border-mist'}`}>Light</button>
+          <button type="button" onClick={() => setTheme('dark')} aria-pressed={theme === 'dark'} className={`rounded-lg border-2 px-5 py-3 font-bold ${theme === 'dark' ? 'border-brand bg-brand text-white dark:text-canvas' : 'border-mist'}`}>Dark</button>
         </div>
       </section>
     </div>
