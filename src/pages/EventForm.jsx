@@ -81,8 +81,7 @@ export default function EventForm() {
   const editing = Boolean(id);
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { addEvent, updateEvent, getEvent, loading } = useEvents();
-
+  const { addEvent, updateEvent, getEvent, loading, error, retryEvents } = useEvents();
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [step, setStep] = useState(0);
@@ -110,8 +109,16 @@ export default function EventForm() {
     headingRef.current?.focus();
   }, [step]);
 
-  if (editing && loading) return <p className="p-6">Loading...</p>;
-  if (editing && !existing) return <NotFound />;
+if (editing && loading) return <p role="status" className="p-6">Loading event…</p>;
+if (editing && error && !existing) {
+  return (
+    <div role="alert" className="mx-auto max-w-2xl p-6">
+      <p className="mb-3 text-red-700 dark:text-red-300">{error}</p>
+      <Button type="button" onClick={retryEvents}>Retry</Button>
+    </div>
+  );
+}
+if (editing && !existing) return <NotFound />;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
