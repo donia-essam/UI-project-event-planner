@@ -4,6 +4,7 @@ import Navbar from './Navbar'
 import Footer from './Footer'
 import { useLocalStorage } from '../../hooks/useLocalStorage'
 import { useEvents } from '../../context/EventsContext'
+import StatusMessage from '../ui/StatusMessage'
 
 // The frame every page shares. <Outlet /> is where the matched child route renders.
 export default function Layout() {
@@ -28,7 +29,8 @@ export default function Layout() {
       </a>
       <Navbar />
       <main id="main-content" className="grow">
-        {error && <div role="alert" className="mx-auto max-w-7xl p-4 text-plum">{error} <button type="button" onClick={retryEvents} className="font-bold text-brand underline">Retry</button></div>}
+        {/* If loading the events fails, every page shows the same error box with a Retry button. */}
+        {error && <div className="px-4 sm:px-8"><StatusMessage type="error" message={error} onRetry={retryEvents} /></div>}
         <Outlet />
       </main>
       <Footer />
