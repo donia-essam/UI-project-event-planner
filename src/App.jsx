@@ -5,6 +5,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import NotFound from "./pages/NotFound";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 import Modal from "./components/ui/Modal";
+import ActionToast from "./components/ui/ActionToast";
 
 const Home = lazy(() => import("./pages/Home"));
 const Explore = lazy(() => import("./pages/Explore"));
@@ -78,6 +79,7 @@ export default function App() {
           </Route>
         </Routes>
       </Suspense>
+      <ActionToast />
 
       <Modal open={helpOpen} title="Keyboard shortcuts" onClose={closeHelp}>
         <ul className="space-y-2 text-sm">

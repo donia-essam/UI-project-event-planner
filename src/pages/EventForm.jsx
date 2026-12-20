@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useEvents } from "../context/EventsContext";
@@ -36,6 +36,46 @@ const CATEGORIES = [
   { value: "food", label: "Food" },
 ];
 
+const STEPS = [
+  { title: "Basics", fields: ["title", "category", "description", "image"] },
+  { title: "When & where", fields: ["city", "venue", "address", "date", "start", "end"] },
+  { title: "Price & review", fields: ["price"] },
+];
+
+function makeId(title) {
+  const slug = title
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  return `${slug || "event"}-${Date.now()}`;
+}
+
+function rulesFor(values, editing) {
+  return {
+    title: [required],
+    category: [required],
+    description: [required],
+    city: [required],
+    venue: [required],
+    address: [required],
+    date: editing ? [required] : [required, notPast],
+    start: [required],
+    end: [required, endAfterStart(values.start)],
+    price: [required, nonNegative],
+  };
+}
+
+function firstError(errs) {
+  const keys = Object.keys(errs);
+  if (!keys.length) return null;
+  const stepIndex = Math.min(
+    ...keys.map((k) => STEPS.findIndex((s) => s.fields.includes(k))),
+  );
+  const field = STEPS[stepIndex].fields.find((k) => errs[k]);
+  return { stepIndex, field };
+}
+
 export default function EventForm() {
   const { id } = useParams();
   const editing = Boolean(id);
@@ -45,10 +85,12 @@ export default function EventForm() {
 
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState({});
-  const [submitError, setSubmitError] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [step, setStep] = useState(0);
+  const headingRef = useRef(null);
+  const mounted = useRef(false);
 
   const existing = editing ? getEvent(id) : null;
+  const last = STEPS.length - 1;
 
   useEffect(() => {
     if (!existing) return;
@@ -60,6 +102,14 @@ export default function EventForm() {
     setValues(picked);
   }, [existing?.id]);
 
+  useEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true;
+      return;
+    }
+    headingRef.current?.focus();
+  }, [step]);
+
   if (editing && loading) return <p className="p-6">Loading...</p>;
   if (editing && !existing) return <NotFound />;
 
@@ -69,49 +119,62 @@ export default function EventForm() {
     setErrors({ ...errors, [name]: "" });
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const errs = validate(values, {
-      title: [required],
-      category: [required],
-      city: [required],
-      venue: [required],
-      address: [required],
-      date: editing ? [required] : [required, notPast],
-      start: [required],
-      end: [required, endAfterStart(values.start)],
-      price: [required, nonNegative],
-      description: [required],
+  const checkFields = (fields) => {
+    const all = rulesFor(values, editing);
+    const subset = {};
+    fields.forEach((k) => {
+      if (all[k]) subset[k] = all[k];
     });
-    setErrors(errs);
+    return validate(values, subset);
+  };
 
-    const first = Object.keys(errs)[0];
-    if (first) {
-      document.getElementById(first)?.focus();
+  const focusField = (name) =>
+    setTimeout(() => document.getElementById(name)?.focus(), 0);
+
+  const goNext = () => {
+    const errs = checkFields(STEPS[step].fields);
+    setErrors(errs);
+    const bad = firstError(errs);
+    if (bad) {
+      focusField(bad.field);
+      return;
+    }
+    setStep(step + 1);
+  };
+
+  const goBack = () => setStep(step - 1);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (step < last) {
+      goNext();
+      return;
+    }
+
+    const errs = checkFields(Object.keys(rulesFor(values, editing)));
+    setErrors(errs);
+    const bad = firstError(errs);
+    if (bad) {
+      setStep(bad.stepIndex);
+      focusField(bad.field);
       return;
     }
 
     const data = { ...values, price: Number(values.price) };
 
-    setSaving(true);
-    setSubmitError("");
-    try {
-      if (editing) {
-        await updateEvent(id, data);
-        navigate("/events/" + id);
-      } else {
-        const created = await addEvent({
-          ...data,
-          status: data.price === 0 ? "free" : null,
-          schedule: [],
-          createdBy: user.email,
-        });
-        navigate("/events/" + created.id);
-      }
-    } catch (err) {
-      setSubmitError(err.message || "Could not save the event. Please try again.");
-    } finally {
-      setSaving(false);
+    if (editing) {
+      updateEvent(id, data);
+      navigate("/events/" + id);
+    } else {
+      const newId = makeId(values.title);
+      addEvent({
+        ...data,
+        id: newId,
+        status: data.price === 0 ? "free" : null,
+        schedule: [],
+        createdBy: user.email,
+      });
+      navigate("/events/" + newId);
     }
   };
 
@@ -123,10 +186,34 @@ export default function EventForm() {
     onChange: handleChange,
     error: errors[name],
   });
+  const categoryLabel = CATEGORIES.find((c) => c.value === values.category)?.label;
 
   return (
     <div className="max-w-2xl mx-auto p-6">
       <h1 className="text-3xl mb-4">{editing ? "Edit event" : "Add event"}</h1>
+
+      <ol className="mb-6 flex gap-2" aria-label="Form steps">
+        {STEPS.map((s, i) => (
+          <li
+            key={s.title}
+            aria-current={i === step ? "step" : undefined}
+            className={`flex-1 rounded-lg border-2 px-3 py-2 text-sm font-bold ${
+              i === step
+                ? "border-brand bg-brand text-white dark:text-canvas"
+                : i < step
+                  ? "border-brand text-brand"
+                  : "border-mist"
+            }`}
+          >
+            {i + 1}. {s.title}
+          </li>
+        ))}
+      </ol>
+
+      <h2 ref={headingRef} tabIndex={-1} className="text-2xl mb-4 outline-none">
+        Step {step + 1} of {STEPS.length}: {STEPS[step].title}
+      </h2>
+
       {messages.length > 0 && (
         <div
           role="alert"
@@ -140,39 +227,66 @@ export default function EventForm() {
           </ul>
         </div>
       )}
+
       <form onSubmit={handleSubmit} noValidate>
-        {submitError && <p role="alert" className="mb-3 text-red-700">{submitError}</p>}
-        <TextField label="Title" required {...f("title")} />
-        <SelectField
-          label="Category"
-          required
-          options={CATEGORIES}
-          {...f("category")}
-        />
-        <TextField label="City" required {...f("city")} />
-        <TextField label="Venue" required {...f("venue")} />
-        <TextField label="Address" required {...f("address")} />
-        <TextField label="Date" type="date" required {...f("date")} />
-        <TextField label="Start time" type="time" required {...f("start")} />
-        <TextField label="End time" type="time" required {...f("end")} />
-        <TextField
-          label="Price (0 = free)"
-          type="number"
-          min="0"
-          required
-          {...f("price")}
-        />
-        <TextField
-          label="Description"
-          as="textarea"
-          rows="4"
-          required
-          {...f("description")}
-        />
-        <TextField label="Image URL (optional)" {...f("image")} />
+        {step === 0 && (
+          <>
+            <TextField label="Title" required {...f("title")} />
+            <SelectField
+              label="Category"
+              required
+              options={CATEGORIES}
+              {...f("category")}
+            />
+            <TextField
+              label="Description"
+              as="textarea"
+              rows="4"
+              required
+              {...f("description")}
+            />
+            <TextField label="Image URL (optional)" {...f("image")} />
+          </>
+        )}
+
+        {step === 1 && (
+          <>
+            <TextField label="City" required {...f("city")} />
+            <TextField label="Venue" required {...f("venue")} />
+            <TextField label="Address" required {...f("address")} />
+            <TextField label="Date" type="date" required {...f("date")} />
+            <TextField label="Start time" type="time" required {...f("start")} />
+            <TextField label="End time" type="time" required {...f("end")} />
+          </>
+        )}
+
+        {step === 2 && (
+          <>
+            <TextField
+              label="Price (0 = free)"
+              type="number"
+              min="0"
+              required
+              {...f("price")}
+            />
+            <dl className="mb-4 space-y-2 rounded-lg border border-mist p-4 text-sm">
+              <div><dt className="font-bold">Title</dt><dd>{values.title}</dd></div>
+              <div><dt className="font-bold">Category</dt><dd>{categoryLabel}</dd></div>
+              <div><dt className="font-bold">Where</dt><dd>{values.venue}, {values.address}, {values.city}</dd></div>
+              <div><dt className="font-bold">When</dt><dd>{values.date}, {values.start} – {values.end}</dd></div>
+              <div><dt className="font-bold">Price</dt><dd>{Number(values.price) === 0 ? "Free" : `EGP ${values.price}`}</dd></div>
+            </dl>
+          </>
+        )}
+
         <div className="flex gap-3">
-          <Button type="submit" disabled={saving}>
-            {saving ? "Saving…" : editing ? "Save changes" : "Add event"}
+          {step > 0 && (
+            <Button type="button" variant="outline" onClick={goBack}>
+              Back
+            </Button>
+          )}
+          <Button type="submit" key={step < last ? "next" : "save"}>
+            {step < last ? "Next" : editing ? "Save changes" : "Add event"}
           </Button>
           <Button type="button" variant="outline" onClick={() => navigate(-1)}>
             Cancel
