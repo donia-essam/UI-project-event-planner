@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import "./index.css";
 import App from "./App.jsx";
+import { ThemeProvider } from "./context/ThemeContext";
 import { AuthProvider } from "./context/AuthContext";
 import { EventsProvider } from "./context/EventsContext";
 
@@ -13,11 +14,13 @@ createRoot(document.getElementById("root")).render(
     {/* useTransitions={false}: URL changes update the page right away, so a search
         box that reads its value from the URL (Explore) never lags or jumps. */}
     <BrowserRouter useTransitions={false}>
-      <AuthProvider>
-        <EventsProvider>
-          <App />
-        </EventsProvider>
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <EventsProvider>
+            <App />
+          </EventsProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </BrowserRouter>
   </StrictMode>,
 );

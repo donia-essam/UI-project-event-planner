@@ -23,7 +23,7 @@ function DeleteDialog({ open, title, onClose, children }) {
 }
 
 export default function Explore({ Modal = DeleteDialog } = {}) {
-  const { events, loading, user, deleteEvent, addToItinerary, itinerary } = useEvents();
+  const { events, loading, error, retryEvents, user, deleteEvent, addToItinerary, itinerary } = useEvents();
   const [notice, setNotice] = useState("");
   useEffect(() => {
     if (!notice) return;
@@ -102,7 +102,8 @@ export default function Explore({ Modal = DeleteDialog } = {}) {
     </>
   ), [addToItinerary, user, itinerary]);
 
-  if (loading) return <StatusMessage type="loading" message="Loading events…" />;
+  if (error) return <StatusMessage error={error} onRetry={retryEvents} />;
+  if (loading) return <StatusMessage loading label="Loading events…" />;
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-14 pt-8 sm:px-8 sm:pt-10">

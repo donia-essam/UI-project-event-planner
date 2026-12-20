@@ -1,0 +1,10 @@
+# Alternative host: Netlify. Drag-and-drop frontend/dist, or connect the repo and
+# use these settings. (The primary deployment is GitHub Pages - see deploy.yml.)
+[build]
+  command = "npm run build"
+  publish = "frontend/dist"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

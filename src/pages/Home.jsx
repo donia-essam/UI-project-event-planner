@@ -19,7 +19,7 @@ const CATEGORY_ICONS = {
 
 export default function Home() {
   // Events come from the shared EventsContext, which loads them from Donia's mock API.
-  const { events, loading, saved, itinerary, toggleSaved, addToItinerary, removeFromItinerary } = useEvents()
+  const { events, loading, error, retryEvents, saved, itinerary, toggleSaved, addToItinerary, removeFromItinerary } = useEvents()
   const requireLogin = useRequireLogin()
   const navigate = useNavigate()
 
@@ -109,8 +109,11 @@ export default function Home() {
           <Link to="/events" className="font-bold text-brand underline">Browse all {events.length} events</Link>
         </div>
 
-        {loading ? (
-          <StatusMessage type="loading" message="Loading this week's events…" />
+        {/* Shared status UI: error (with Retry) first, then loading, then the events. */}
+        {error ? (
+          <StatusMessage error={error} onRetry={retryEvents} />
+        ) : loading ? (
+          <StatusMessage loading label="Loading this week's events…" />
         ) : featured ? (
           <div className="mt-8 grid gap-8 lg:grid-cols-3">
             <FeaturedEvent event={featured} isSaved={itinerary.includes(featured.id)} onSave={() => handleSave(featured.id)} />

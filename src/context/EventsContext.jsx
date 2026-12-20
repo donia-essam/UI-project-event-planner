@@ -43,9 +43,11 @@ export function EventsProvider({ children }) {
   );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [actionError, setActionError] = useState("");
   const [reload, setReload] = useState(0);
 
   function retryEvents() { setReload(value => value + 1); }
+  function dismissActionError() { setActionError(""); }
 
   useEffect(() => {
     let cancelled = false;
@@ -68,7 +70,6 @@ export function EventsProvider({ children }) {
     };
   }, [reload]);
 
-  // Keep lists safe if an older saved value does not contain every property yet.
   const saved = userData.saved || [];
   const attending = userData.attending || [];
   const itinerary = userData.itinerary || [];
@@ -84,19 +85,42 @@ export function EventsProvider({ children }) {
       ...newEvent,
       id: newEvent.id || makeId(newEvent.title || "event"),
     };
-    await eventService.createEvent(eventWithId);
-    setEvents(previous => [...previous, eventWithId]);
-    return eventWithId;
+    setActionError("");
+    setEvents((previous) => [...previous, eventWithId]);
+    try {
+      await eventService.createEvent(eventWithId);
+      return eventWithId;
+    } catch (err) {
+      setEvents((previous) => previous.filter((event) => event.id !== eventWithId.id));
+      setActionError(`Could not add "${eventWithId.title}" (${err.message}). The change was undone.`);
+      return null;
+    }
   }
 
   async function updateEvent(id, changes) {
-    const updated = await eventService.changeEvent(id, changes);
-    setEvents(updated);
+    const original = events.find((event) => event.id === id);
+    if (!original) return false;
+    setActionError("");
+    setEvents((previous) =>
+      previous.map((event) => (event.id === id ? { ...event, ...changes, id } : event)),
+    );
+    try {
+      await eventService.changeEvent(id, changes);
+      return true;
+    } catch (err) {
+      setEvents((previous) => previous.map((event) => (event.id === id ? original : event)));
+      setActionError(`Could not save "${original.title}" (${err.message}). The change was undone.`);
+      return false;
+    }
   }
 
   async function deleteEvent(id) {
-    const updated = await eventService.deleteStoredEvent(id);
-    setEvents(updated);
+    const index = events.findIndex((event) => event.id === id);
+    if (index < 0) return false;
+    const removed = events[index];
+    const userSnapshot = userData;
+    setActionError("");
+    setEvents((previous) => previous.filter((event) => event.id !== id));
     setUserData((previous) => ({
       ...previous,
       saved: (previous.saved || []).filter((item) => item !== id),
@@ -106,6 +130,20 @@ export function EventsProvider({ children }) {
         (purchase) => purchase.id !== id,
       ),
     }));
+    try {
+      await eventService.deleteStoredEvent(id);
+      return true;
+    } catch (err) {
+      setEvents((previous) => {
+        if (previous.some((event) => event.id === id)) return previous;
+        const next = [...previous];
+        next.splice(Math.min(index, next.length), 0, removed);
+        return next;
+      });
+      setUserData(userSnapshot);
+      setActionError(`Could not delete "${removed.title}" (${err.message}). It was restored.`);
+      return false;
+    }
   }
 
   function toggleSaved(id) {
@@ -191,6 +229,8 @@ export function EventsProvider({ children }) {
       loading,
       error,
       retryEvents,
+      actionError,
+      dismissActionError,
       getEvent,
       addEvent,
       updateEvent,
@@ -208,7 +248,7 @@ export function EventsProvider({ children }) {
       moveInItinerary,
       updateProfile,
     }),
-    [events, loading, error, saved, attending, itinerary, purchases, profile, user],
+    [events, loading, error, actionError, saved, attending, itinerary, purchases, profile, user],
   );
 
   return (

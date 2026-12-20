@@ -1,0 +1,69 @@
+
+ RUN  v3.2.7 /home/claude/flat
+      Coverage enabled with v8
+
+ ✓ tests/eventsService.test.js (6 tests) 3547ms
+   ✓ eventsService (mock REST API) > POST creates an event  1010ms
+   ✓ eventsService (mock REST API) > PUT updates only the changed fields and keeps the id  506ms
+   ✓ eventsService (mock REST API) > DELETE removes the event  505ms
+   ✓ eventsService (mock REST API) > reports 404 style errors for unknown events  1011ms
+ ✓ tests/EventsContext.test.jsx (7 tests) 2722ms
+   ✓ EventsContext (shared state) > loads events and exposes them through the hook  329ms
+   ✓ EventsContext (shared state) > toggleSaved adds and removes an id  312ms
+   ✓ EventsContext (shared state) > attending a paid event records a purchase and un-attending removes it  311ms
+   ✓ EventsContext (shared state) > attending a free event does not create a purchase  308ms
+   ✓ EventsContext (shared state) > addEvent and deleteEvent keep user lists in sync (CRUD)  819ms
+   ✓ EventsContext (shared state) > reports an error and retries successfully  633ms
+ ✓ tests/Dashboard.test.jsx (4 tests) 1635ms
+   ✓ Dashboard page > shows a loading status first, then the statistics from shared state  339ms
+   ✓ Dashboard page > renders the three accessible charts  367ms
+   ✓ Dashboard page > shows an error with retry when events fail to load, then recovers  637ms
+ ✓ tests/Profile.test.jsx (4 tests) 1555ms
+   ✓ Profile page > shows the saved profile and activity summary  338ms
+   ✓ Profile page > validates the name before saving  409ms
+   ✓ Profile page > saves changes to shared state and localStorage  499ms
+   ✓ Profile page > remembers the dark theme choice  302ms
+ ✓ tests/StatusMessage.test.jsx (4 tests) 186ms
+ ✓ tests/ProtectedRoute.test.jsx (3 tests) 47ms
+ ✓ tests/useLocalStorage.test.jsx (4 tests) 25ms
+ ✓ tests/format.test.js (5 tests) 22ms
+ ✓ tests/dashboardStats.test.js (7 tests) 14ms
+ ✓ tests/validators.test.js (6 tests) 9ms
+
+ Test Files  10 passed (10)
+      Tests  50 passed (50)
+   Start at  19:52:55
+   Duration  20.44s (transform 331ms, setup 1.87s, collect 784ms, tests 9.76s, environment 3.93s, prepare 1.08s)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   83.02 |    82.31 |      85 |   83.02 |                   
+ components/charts |     100 |      100 |     100 |     100 |                   
+  BarChart.jsx     |     100 |      100 |     100 |     100 |                   
+  DonutChart.jsx   |     100 |      100 |     100 |     100 |                   
+  LineChart.jsx    |     100 |      100 |     100 |     100 |                   
+ components/ui     |   22.64 |    63.63 |   33.33 |   22.64 |                   
+  Button.jsx       |       0 |        0 |       0 |       0 | 1-11              
+  Modal.jsx        |       0 |        0 |       0 |       0 | 1-45              
+  SelectField.jsx  |       0 |        0 |       0 |       0 | 1-44              
+  StatCard.jsx     |     100 |      100 |     100 |     100 |                   
+  ...usMessage.jsx |     100 |      100 |     100 |     100 |                   
+  TextField.jsx    |       0 |        0 |       0 |       0 | 1-38              
+ context           |   85.82 |    70.83 |   78.26 |   85.82 |                   
+  AuthContext.jsx  |   87.93 |    80.95 |   85.71 |   87.93 | 10-11,37-39,49-50 
+  ...tsContext.jsx |    85.2 |    66.66 |      75 |    85.2 | ...57-161,164-178 
+ hooks             |   97.46 |    90.47 |     100 |   97.46 |                   
+  ...boardStats.js |     100 |      100 |     100 |     100 |                   
+  ...calStorage.js |   95.83 |    88.88 |     100 |   95.83 | 49-50             
+ pages             |   99.42 |     75.6 |   88.88 |   99.42 |                   
+  Dashboard.jsx    |     100 |      100 |     100 |     100 |                   
+  Profile.jsx      |    98.9 |    67.74 |    87.5 |    98.9 | 34                
+ services          |     100 |    85.91 |     100 |     100 |                   
+  eventsService.js |     100 |    85.91 |     100 |     100 | ...33-34,39,57,70 
+ utils             |   97.53 |    89.87 |   91.66 |   97.53 |                   
+  ...boardStats.js |     100 |     87.5 |     100 |     100 | 13,43-45,63       
+  format.js        |   94.02 |      100 |   77.77 |   94.02 | 37-38,42-43       
+  validators.js    |     100 |     87.5 |     100 |     100 | 2,5,8,25          
+-------------------|---------|----------|---------|---------|-------------------

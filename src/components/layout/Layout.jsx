@@ -3,14 +3,11 @@ import { Outlet, useLocation } from 'react-router-dom'
 import Navbar from './Navbar'
 import Footer from './Footer'
 import { useLocalStorage } from '../../hooks/useLocalStorage'
-import { useEvents } from '../../context/EventsContext'
-import StatusMessage from '../ui/StatusMessage'
 
 // The frame every page shares. <Outlet /> is where the matched child route renders.
 export default function Layout() {
   const { pathname } = useLocation()
   const [theme] = useLocalStorage('ep_theme', 'light')
-  const { error, retryEvents } = useEvents()
 
   // In an SPA the browser doesn't reset scroll on navigation, so we do it
   // ourselves whenever the path changes.
@@ -29,8 +26,6 @@ export default function Layout() {
       </a>
       <Navbar />
       <main id="main-content" className="grow">
-        {/* If loading the events fails, every page shows the same error box with a Retry button. */}
-        {error && <div className="px-4 sm:px-8"><StatusMessage type="error" message={error} onRetry={retryEvents} /></div>}
         <Outlet />
       </main>
       <Footer />

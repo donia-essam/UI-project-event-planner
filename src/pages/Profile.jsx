@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react'
 import StatCard from '../components/ui/StatCard'
+import StatusMessage from '../components/ui/StatusMessage'
 import { useEvents } from '../context/EventsContext'
 import { CATEGORIES } from '../utils/format'
+import { totalSpent as sumPurchases } from '../utils/dashboardStats'
+import { required, validate } from '../utils/validators'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 
 const CITIES = ['Cairo', 'Giza', 'Alexandria', 'Mansoura', 'Other']
 
 export default function Profile() {
-  const { saved, attending, purchases, profile, updateProfile, user } = useEvents()
+  const { saved, attending, purchases, profile, updateProfile, user, loading, error: eventsError, retryEvents } = useEvents()
   const [name, setName] = useState(profile.name || user?.name || '')
   const [homeCity, setHomeCity] = useState(profile.homeCity || 'Cairo')
   const [favoriteCategories, setFavoriteCategories] = useState(profile.favoriteCategories || [])
@@ -35,7 +38,8 @@ export default function Profile() {
   function handleSubmit(event) {
     event.preventDefault()
     setMessage('')
-    if (!name.trim()) {
+    const errors = validate({ name }, { name: [required] })
+    if (errors.name) {
       setError('Please enter your name.')
       return
     }
@@ -44,7 +48,10 @@ export default function Profile() {
     setMessage('Your profile has been saved.')
   }
 
-  const totalSpent = purchases.reduce((total, purchase) => total + Number(purchase.amount || 0), 0)
+  const totalSpent = sumPurchases(purchases)
+
+  if (eventsError) return <StatusMessage error={eventsError} onRetry={retryEvents} />
+  if (loading) return <StatusMessage loading label="Loading your profile…" />
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-8">

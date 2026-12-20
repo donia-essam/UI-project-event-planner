@@ -1,28 +1,28 @@
-// Owner: Nour. One shared box for "loading" and "error" states, so every page
-// shows them the same way.
-//
-// <StatusMessage type="loading" message="Loading events…" />
-// <StatusMessage type="error" message={error} onRetry={retryEvents} />
-export default function StatusMessage({ type = 'loading', message, onRetry }) {
-  if (type === 'error') {
+// Shared loading / error block so every page reports status the same way.
+// Usage: <StatusMessage loading label="Loading events…" />
+//        <StatusMessage error={error} onRetry={retryEvents} />
+export default function StatusMessage({ loading = false, error = '', label = 'Loading…', onRetry }) {
+  if (error) {
     return (
-      // role="alert" makes screen readers announce the error straight away
-      <div role="alert" className="mx-auto my-6 flex max-w-7xl flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-plum bg-sand p-5 text-plum">
-        <p><span className="font-bold">Something went wrong.</span> {message || 'Please try again.'}</p>
-        {onRetry && (
-          <button type="button" onClick={onRetry} className="rounded-lg bg-brand px-5 py-2.5 font-bold text-canvas">
-            Retry
-          </button>
-        )}
+      <div role="alert" className="mx-auto max-w-7xl px-4 py-10 sm:px-8">
+        <div className="rounded-2xl border-2 border-red-700 bg-white p-6 text-plum dark:bg-slate-900 dark:text-slate-100">
+          <p className="font-bold text-red-700 dark:text-red-300">Something went wrong</p>
+          <p className="mt-1 text-sm">{error}</p>
+          {onRetry && (
+            <button type="button" onClick={onRetry} className="mt-4 rounded-lg bg-brand px-5 py-2 font-bold text-canvas">
+              Try again
+            </button>
+          )}
+        </div>
       </div>
     )
   }
-
-  return (
-    // role="status" is announced politely, without interrupting the user
-    <p role="status" className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-10 sm:px-8">
-      <span className="h-5 w-5 animate-spin rounded-full border-2 border-brand border-t-transparent" aria-hidden="true"></span>
-      {message || 'Loading…'}
-    </p>
-  )
+  if (loading) {
+    return (
+      <p role="status" aria-live="polite" className="mx-auto max-w-7xl px-4 py-10 sm:px-8">
+        {label}
+      </p>
+    )
+  }
+  return null
 }

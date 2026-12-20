@@ -25,7 +25,7 @@ function getTicketTiers(event) {
 export default function EventDetail() {
   const { id } = useParams() // the :id part of /events/:id
   const {
-    events, loading, error, getEvent,
+    events, loading, error, retryEvents, getEvent,
     saved, attending, itinerary,
     toggleSaved, toggleAttending, addToItinerary, removeFromItinerary,
   } = useEvents()
@@ -36,11 +36,10 @@ export default function EventDetail() {
   // before the early returns below.
   const event = getEvent(id)
 
-  // Three states before we can show the page:
-  if (loading) return <StatusMessage type="loading" message="Loading event…" />
-  // The Layout already shows the error box with a Retry button. We return
-  // nothing here so a failed load isn't mistaken for "event not found".
-  if (error) return null
+  // Three states before we can show the page.
+  // Error comes first, so a failed load isn't mistaken for "event not found".
+  if (error) return <StatusMessage error={error} onRetry={retryEvents} />
+  if (loading) return <StatusMessage loading label="Loading event…" />
   // A bad id in the URL shows the same 404 page as an unknown route.
   if (!event) return <NotFound />
 

@@ -17,7 +17,7 @@ Run `npm install` and `npm run dev` to start the app. There is no separate mock 
 | --- | --- |
 | `src/pages/Home.jsx` | Reads events from `EventsContext` (loaded through `src/services/eventsService.js`), shows upcoming ones, and sends the hero search to Explore as URL filters. |
 | `src/pages/EventDetail.jsx` | Reads `:id` from the URL, shows loading, error or 404 states, and has Save to itinerary, Mark as attending and ticket tier actions. |
-| `src/components/ui/StatusMessage.jsx` | Shared loading and error box. The error box has a Retry button. Used by `src/components/layout/Layout.jsx` on every page, and by Home, Event Detail and Explore. |
+| `src/components/ui/StatusMessage.jsx` | Shared loading and error box (Sama's component). The error box has a **Try again** button that calls `retryEvents`. Home, Event Detail, Explore, Itinerary, Dashboard and Profile all use it. |
 | `src/hooks/useUrlFilters.js` | Custom hook: keeps filters in the URL with `useSearchParams`. Explore uses it, so filters survive refresh, Back and shared links. |
 | `src/hooks/useRequireLogin.js` | Custom hook: sends guests to `/login` with `state.from`, so they come back to the same page after logging in. |
 
@@ -32,7 +32,7 @@ Start the app with `npm run dev`. The demo account is `demo@eventpulse.com` / `d
 5. **Itinerary actions:** click **Save to itinerary**. It changes to "Saved to itinerary" and an "Open your itinerary" link appears. The event is listed on `/itinerary`. Click again to remove it. **Mark as attending** toggles to "Attending".
 6. **Ticket tier:** on a paid event, choose "Ticket for two". The total doubles.
 7. **Not found:** open `/events/nope`. The 404 page shows.
-8. **Error and Retry:** in the browser console run `localStorage.setItem('ep_events', '{}')` and reload. The error box shows "Stored events could not be read." with a **Retry** button. Run `localStorage.removeItem('ep_events')`, then click **Retry**: the events load again.
+8. **Error and retry:** in the browser console run `localStorage.setItem('ep_events', '{}')` and reload. The error box shows "Stored events could not be read." with a **Try again** button. Run `localStorage.removeItem('ep_events')`, then click **Try again**: the events load again.
 
 ## Design
 
