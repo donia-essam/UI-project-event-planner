@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useEvents } from "../context/EventsContext";
 import { useLocalStorage } from "../hooks/useLocalStorage";
@@ -31,13 +31,34 @@ function DeleteDialog({ open, title, onClose, children }) {
 }
 
 export default function Explore({ Modal = DeleteDialog } = {}) {
-  const { events, loading, user, deleteEvent, addToItinerary } = useEvents();
+  const { events, loading, user, deleteEvent, addToItinerary, itinerary } = useEvents();
+  const [notice, setNotice] = useState("");
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(""), 3000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
   const [searchParams] = useSearchParams();
   const [filters, setFilters] = useState(() => readInitialFilters(searchParams));
   const [page, setPage] = useState(1);
   const [view, setView] = useLocalStorage("ep_view", "grid");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [pendingDelete, setPendingDelete] = useState(null);
+  const [deleteError, setDeleteError] = useState("");
+  const [deleting, setDeleting] = useState(false);
+
+  async function confirmDelete() {
+    setDeleting(true);
+    setDeleteError("");
+    try {
+      await deleteEvent(pendingDelete.id);
+      setPendingDelete(null);
+    } catch (err) {
+      setDeleteError(err.message || "Could not delete the event. Please try again.");
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   useEffect(() => setPage(1), [filters.q, filters.category, filters.city, filters.price, filters.from, filters.to, filters.sort]);
 
@@ -77,11 +98,9 @@ export default function Explore({ Modal = DeleteDialog } = {}) {
     setFilters(current => ({ ...current, from: localDate(from), to: localDate(to) }));
   };
 
-  if (loading) return <p className="mx-auto max-w-7xl px-4 py-10 sm:px-8" role="status">Loading events…</p>;
-
-  const eventActions = event => (
+  const eventActions = useCallback(event => (
     <>
-      {addToItinerary ? <button type="button" onClick={() => addToItinerary(event.id)} className="rounded-lg border border-brand px-3 py-2 text-xs font-bold text-brand hover:bg-sand">Add to itinerary</button> : null}
+      {addToItinerary ? <button type="button" onClick={() => { addToItinerary(event.id); setNotice(itinerary.includes(event.id) ? "Already in your itinerary" : "Added to your itinerary"); }} className="cursor-pointer rounded-lg border border-brand px-3 py-2 text-xs font-bold text-brand hover:bg-sand">Add to itinerary</button> : null}
       {user?.email && event.createdBy === user.email ? (
         <>
           <Link to={`/events/${encodeURIComponent(event.id)}/edit`} className="rounded-lg border border-mist px-3 py-2 text-xs font-bold text-brand hover:bg-sand">Edit</Link>
@@ -89,10 +108,13 @@ export default function Explore({ Modal = DeleteDialog } = {}) {
         </>
       ) : null}
     </>
-  );
+  ), [addToItinerary, user, itinerary]);
+
+  if (loading) return <p className="mx-auto max-w-7xl px-4 py-10 sm:px-8" role="status">Loading events…</p>;
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-14 pt-8 sm:px-8 sm:pt-10">
+      <div role="status" aria-live="polite">{notice && <p className="fixed bottom-20 right-4 z-50 rounded-lg bg-brand px-4 py-3 text-sm font-bold text-white shadow-lg md:bottom-6">{notice}</p>}</div>
       <section aria-labelledby="explore-title">
         <p className="text-[10px] font-bold tracking-[.16em] text-brand sm:text-xs">YOUR CITY, A LITTLE MORE ALIVE</p>
         <h1 id="explore-title" className="mt-3 max-w-4xl font-display text-4xl leading-tight sm:text-5xl">Find something worth going out for.</h1>
@@ -172,8 +194,9 @@ export default function Explore({ Modal = DeleteDialog } = {}) {
           <p className="mt-3 text-sm leading-6 text-plum/75">Delete &ldquo;{pendingDelete.title}&rdquo;? This will also remove it from saved lists and itineraries.</p>
           <div className="mt-6 flex justify-end gap-3">
             <button type="button" onClick={() => setPendingDelete(null)} className="min-h-11 rounded-lg border border-brand px-4 text-sm font-bold text-brand">Cancel</button>
-            <button type="button" onClick={() => { deleteEvent(pendingDelete.id); setPendingDelete(null); }} className="min-h-11 rounded-lg bg-plum px-4 text-sm font-bold text-white dark:text-canvas">Delete event</button>
+            <button type="button" disabled={deleting} onClick={confirmDelete} className="min-h-11 rounded-lg bg-plum px-4 text-sm font-bold text-white dark:text-canvas">{deleting ? "Deleting…" : "Delete event"}</button>
           </div>
+          {deleteError && <p role="alert" className="mt-3 text-red-700">{deleteError}</p>}
         </> : null}
       </Modal>
     </div>

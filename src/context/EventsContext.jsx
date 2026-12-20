@@ -1,12 +1,10 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import sampleEvents from "../temp/sampleEvents.json";
+import * as eventService from "../services/eventsService";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useAuth } from "./AuthContext";
 import { todayISO } from "../utils/format";
 
 const EventsContext = createContext(null);
-
-const EMPTY_EVENTS = [];
 
 const EMPTY_USER_DATA = {
   saved: [],
@@ -38,33 +36,27 @@ export function EventsProvider({ children }) {
   const userEmail = user?.email || "guest";
   const userStorageKey = `ep_user_${userEmail}`;
 
-  const [events, setEvents] = useLocalStorage("ep_events", EMPTY_EVENTS);
+  const [events, setEvents] = useState([]);
   const [userData, setUserData] = useLocalStorage(
     userStorageKey,
     EMPTY_USER_DATA,
   );
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [reload, setReload] = useState(0);
 
-  // If the shared event list is empty, try Donia's public JSON file first.
-  // Until that file is merged, sampleEvents keeps the app usable for development.
+  function retryEvents() { setReload(value => value + 1); }
+
   useEffect(() => {
-    if (events.length > 0) {
-      setLoading(false);
-      return;
-    }
-
     let cancelled = false;
-
     async function loadEvents() {
+      setLoading(true);
+      setError("");
       try {
-        const response = await fetch("/data/events.json");
-        if (!response.ok) throw new Error("Could not load /data/events.json");
-        const data = await response.json();
-        if (!Array.isArray(data))
-          throw new Error("The events file must contain an array");
+        const data = await eventService.listEvents();
         if (!cancelled) setEvents(data);
-      } catch {
-        if (!cancelled) setEvents(sampleEvents);
+      } catch (err) {
+        if (!cancelled) setError(err.message || "Could not load events.");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -74,7 +66,7 @@ export function EventsProvider({ children }) {
     return () => {
       cancelled = true;
     };
-  }, [events.length, setEvents]);
+  }, [reload]);
 
   // Keep lists safe if an older saved value does not contain every property yet.
   const saved = userData.saved || [];
@@ -87,25 +79,24 @@ export function EventsProvider({ children }) {
     return events.find((event) => event.id === id);
   }
 
-  function addEvent(newEvent) {
+  async function addEvent(newEvent) {
     const eventWithId = {
       ...newEvent,
       id: newEvent.id || makeId(newEvent.title || "event"),
     };
-    setEvents((previous) => [...previous, eventWithId]);
+    await eventService.createEvent(eventWithId);
+    setEvents(previous => [...previous, eventWithId]);
     return eventWithId;
   }
 
-  function updateEvent(id, changes) {
-    setEvents((previous) =>
-      previous.map((event) =>
-        event.id === id ? { ...event, ...changes, id } : event,
-      ),
-    );
+  async function updateEvent(id, changes) {
+    const updated = await eventService.changeEvent(id, changes);
+    setEvents(updated);
   }
 
-  function deleteEvent(id) {
-    setEvents((previous) => previous.filter((event) => event.id !== id));
+  async function deleteEvent(id) {
+    const updated = await eventService.deleteStoredEvent(id);
+    setEvents(updated);
     setUserData((previous) => ({
       ...previous,
       saved: (previous.saved || []).filter((item) => item !== id),
@@ -198,6 +189,8 @@ export function EventsProvider({ children }) {
     () => ({
       events,
       loading,
+      error,
+      retryEvents,
       getEvent,
       addEvent,
       updateEvent,
@@ -215,7 +208,7 @@ export function EventsProvider({ children }) {
       moveInItinerary,
       updateProfile,
     }),
-    [events, loading, saved, attending, itinerary, purchases, profile, user],
+    [events, loading, error, saved, attending, itinerary, purchases, profile, user],
   );
 
   return (

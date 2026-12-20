@@ -20,9 +20,10 @@ function toIcsDate(date, time) {
 }
 
 function normaliseItems(itinerary, events) {
+  const eventsById = new Map(events.map(event => [event.id, event]));
   return itinerary.map((entry, index) => {
     const eventId = typeof entry === "string" ? entry : (entry.eventId ?? entry.id);
-    const event = events.find(candidate => candidate.id === eventId) || (typeof entry === "object" && entry.title ? entry : null);
+    const event = eventsById.get(eventId) || (typeof entry === "object" && entry.title ? entry : null);
     if (!event) return null;
     return {
       ...event,
