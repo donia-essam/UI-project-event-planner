@@ -1,19 +1,22 @@
 import { Routes, Route } from "react-router-dom";
+import { lazy, Suspense } from "react";
 import Layout from "./components/layout/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
-import Home from "./pages/Home";
-import Explore from "./pages/Explore";
-import EventDetail from "./pages/EventDetail";
-import EventForm from "./pages/EventForm";
-import Dashboard from "./pages/Dashboard";
-import Itinerary from "./pages/Itinerary";
-import Profile from "./pages/Profile";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
 import NotFound from "./pages/NotFound";
+
+const Home = lazy(() => import("./pages/Home"));
+const Explore = lazy(() => import("./pages/Explore"));
+const EventDetail = lazy(() => import("./pages/EventDetail"));
+const EventForm = lazy(() => import("./pages/EventForm"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Itinerary = lazy(() => import("./pages/Itinerary"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Login = lazy(() => import("./pages/Login"));
+const Register = lazy(() => import("./pages/Register"));
 
 export default function App() {
   return (
+    <Suspense fallback={<p role="status" className="mx-auto max-w-7xl p-6">Loading page…</p>}>
     <Routes>
       {/* Parent route with no path: Layout (navbar + footer) wraps every page below. */}
       <Route element={<Layout />}>
@@ -69,5 +72,6 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
+    </Suspense>
   );
 }

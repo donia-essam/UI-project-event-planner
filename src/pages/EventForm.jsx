@@ -45,6 +45,8 @@ export default function EventForm() {
 
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const existing = editing ? getEvent(id) : null;
 
@@ -67,7 +69,7 @@ export default function EventForm() {
     setErrors({ ...errors, [name]: "" });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const errs = validate(values, {
       title: [required],
@@ -91,17 +93,25 @@ export default function EventForm() {
 
     const data = { ...values, price: Number(values.price) };
 
-    if (editing) {
-      updateEvent(id, data);
-      navigate("/events/" + id);
-    } else {
-      const created = addEvent({
-        ...data,
-        status: data.price === 0 ? "free" : null,
-        schedule: [],
-        createdBy: user.email,
-      });
-      navigate("/events/" + created.id);
+    setSaving(true);
+    setSubmitError("");
+    try {
+      if (editing) {
+        await updateEvent(id, data);
+        navigate("/events/" + id);
+      } else {
+        const created = await addEvent({
+          ...data,
+          status: data.price === 0 ? "free" : null,
+          schedule: [],
+          createdBy: user.email,
+        });
+        navigate("/events/" + created.id);
+      }
+    } catch (err) {
+      setSubmitError(err.message || "Could not save the event. Please try again.");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -131,6 +141,7 @@ export default function EventForm() {
         </div>
       )}
       <form onSubmit={handleSubmit} noValidate>
+        {submitError && <p role="alert" className="mb-3 text-red-700">{submitError}</p>}
         <TextField label="Title" required {...f("title")} />
         <SelectField
           label="Category"
@@ -160,8 +171,8 @@ export default function EventForm() {
         />
         <TextField label="Image URL (optional)" {...f("image")} />
         <div className="flex gap-3">
-          <Button type="submit">
-            {editing ? "Save changes" : "Add event"}
+          <Button type="submit" disabled={saving}>
+            {saving ? "Saving…" : editing ? "Save changes" : "Add event"}
           </Button>
           <Button type="button" variant="outline" onClick={() => navigate(-1)}>
             Cancel

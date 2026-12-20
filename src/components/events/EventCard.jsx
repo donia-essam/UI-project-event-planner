@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
+import { memo } from "react";
 import Badge from "./Badge";
 import EventPoster from "./EventPoster";
 import { categoryLabel, formatTime, shortDate } from "../../utils/format";
 
 function priceLabel(price) { return price === 0 ? "Free entry" : `EGP ${Number(price).toLocaleString("en-EG")}`; }
 
-export default function EventCard({ event, actions, view = "grid", badgeVariant }) {
+function EventCard({ event, actions, view = "grid", badgeVariant }) {
   if (!event) return null;
   const isList = view === "list";
   const badge = badgeVariant ?? event.status;
@@ -34,3 +35,5 @@ export default function EventCard({ event, actions, view = "grid", badgeVariant 
     </article>
   );
 }
+
+export default memo(EventCard);
