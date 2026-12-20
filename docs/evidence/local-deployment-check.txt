@@ -1,0 +1,8 @@
+Verifying http://localhost:4181/my-repo/
+
+PASS  Home page responds 200 and loads the app shell  (http://localhost:4181/my-repo/)
+PASS  Mock API seed data (events.json) is published  (http://localhost:4181/my-repo/data/events.json)
+PASS  Favicon is published  (http://localhost:4181/my-repo/favicon.svg)
+PASS  Deep link /dashboard is served (SPA fallback)  (http://localhost:4181/my-repo/dashboard)
+
+All deployment checks passed
