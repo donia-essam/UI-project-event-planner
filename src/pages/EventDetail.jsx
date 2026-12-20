@@ -197,7 +197,7 @@ export default function EventDetail() {
                 {event.schedule.map((item, i) => (
                   // time + label together are unique within one event's schedule
                   <li key={item.time + item.label} className={i < event.schedule.length - 1 ? 'relative pb-6 pl-6' : 'relative pl-6'}>
-                    <span className="absolute -left-[7px] top-1.5 h-3 w-3 rounded-full bg-brand" aria-hidden="true"></span>
+                    <span className="absolute -left-1.75 top-1.5 h-3 w-3 rounded-full bg-brand" aria-hidden="true"></span>
                     <p className="text-sm font-bold text-brand">{formatTime(item.time)}</p><p className="font-bold">{item.label}</p></li>
                 ))}
               </ol>
